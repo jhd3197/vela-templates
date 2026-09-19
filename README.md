@@ -1,8 +1,30 @@
 # vela-templates
 
 Developer starters and connection recipes, separate from the app catalog.
-`starters/` contains editable SDK consumers; `recipes/` documents connections to
+`starters/` contains editable starters; `recipes/` documents connections to
 existing software and contains no installation commands or executable hooks.
+
+There are two starters, for two different jobs:
+
+| You have | Starter | Manifest |
+| --- | --- | --- |
+| An app you are writing, that should use Vela's storage, actions and widgets | `notebook` | v2 |
+| An application that already runs as its own HTTP server, which Vela should install and run | `managed-service` | v3 |
+
+The second is the **managed web app** path. Vela installs the upstream release,
+runs it as a program on the user's computer and publishes it on a web address of
+its own; the application keeps its own interface, accounts and database, and
+receives no SDK, storage, action, widget or agent access. Read
+[starters/managed-service/PACKAGING.md](starters/managed-service/PACKAGING.md),
+fill in `app.json`, and check it with its own validator:
+
+```bash
+node starters/managed-service/validate.mjs ./my-package
+```
+
+It refuses the placeholders and the shapes a person cannot review -- a `latest`
+URL, a missing checksum, a combined POSIX target -- and its checklist covers
+what only a real installation can tell you.
 
 Run `../vela-create-app/cli.mjs` with a new app ID, target
 directory and optional `hub`, `compact` or `seamless` view. The CLI copies a

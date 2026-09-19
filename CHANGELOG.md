@@ -4,6 +4,17 @@
 
 ### Added
 
+- **`starters/managed-service`**: a starter for packaging an application that
+  already runs as its own HTTP server, so Vela can install it, run it and
+  publish it on a web address of its own. It carries a manifest v3 skeleton with
+  one artifact slot per operating system *and* CPU architecture, `PACKAGING.md`
+  with the reasoning behind each field and a compatibility checklist, a
+  placeholder upstream licence file, and `validate.mjs`: a dependency-free check
+  that refuses the placeholders, verifies any bundled archive's checksum and
+  size, rejects a `latest` URL or an argument placeholder Vela cannot fill, and
+  can probe a running application's readiness path. The starter is deliberately
+  left unfilled, and its own validator refuses it until an author supplies real
+  release metadata.
 - A shared app layout every starter now ships: `vela-app.css` and
   `vela-theme.js` give an app the Vela server's surfaces, spacing, controls and
   light/dark appearance without sharing host code, DOM or credentials. The

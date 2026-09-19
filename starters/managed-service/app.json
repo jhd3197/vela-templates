@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 3,
+  "id": "managed-service",
+  "name": "Managed Service",
+  "version": "0.0.0",
+  "description": "Replace this with one sentence about what the application does for the person using it.",
+  "category": "Utilities",
+  "author": "The upstream project",
+  "color": "#4a7dff",
+  "compatibility": {
+    "managedService": 1
+  },
+  "source": {
+    "upstream": "https://example.invalid/REPLACE-ME/releases/tag/v0.0.0",
+    "homepage": "https://example.invalid/REPLACE-ME",
+    "license": "REPLACE-ME",
+    "licenseFile": "LICENSE-upstream.txt",
+    "notes": "Redistributed unchanged from the upstream release."
+  },
+  "service": {
+    "trust": "trusted-native",
+    "artifacts": [
+      {
+        "os": "windows",
+        "arch": "x64",
+        "format": "zip",
+        "url": "https://example.invalid/REPLACE-ME/releases/download/v0.0.0/app_windows_amd64.zip",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size": 1,
+        "executable": "REPLACE-ME.exe",
+        "expandedSizeLimit": 268435456
+      },
+      {
+        "os": "linux",
+        "arch": "x64",
+        "format": "tar.gz",
+        "url": "https://example.invalid/REPLACE-ME/releases/download/v0.0.0/app_linux_amd64.tar.gz",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size": 1,
+        "executable": "REPLACE-ME",
+        "expandedSizeLimit": 268435456
+      },
+      {
+        "os": "macos",
+        "arch": "arm64",
+        "format": "tar.gz",
+        "url": "https://example.invalid/REPLACE-ME/releases/download/v0.0.0/app_darwin_arm64.tar.gz",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "size": 1,
+        "executable": "REPLACE-ME",
+        "expandedSizeLimit": 268435456
+      }
+    ],
+    "command": {
+      "args": [
+        "--addr",
+        "{host}",
+        "--port",
+        "{port}",
+        "--data",
+        "{dataDir}",
+        "--public-url",
+        "{publicUrl}"
+      ],
+      "workingDirectory": "data"
+    },
+    "environment": {},
+    "endpoint": {
+      "protocol": "http",
+      "bind": "127.0.0.1",
+      "basePath": "/",
+      "websocket": "unsupported"
+    },
+    "readiness": {
+      "path": "/healthz",
+      "expectStatus": [200],
+      "startTimeoutSeconds": 60,
+      "intervalSeconds": 0.5
+    },
+    "lifetime": {
+      "startWithVela": false,
+      "stopTimeoutSeconds": 15,
+      "restart": {
+        "maxRetries": 3,
+        "windowSeconds": 300,
+        "backoffSeconds": 2
+      }
+    },
+    "data": {
+      "directory": "store",
+      "backup": "stop-and-copy",
+      "describe": "Say here, in one line, what a person would lose if this folder went away."
+    }
+  },
+  "view": {
+    "surface": "managed-web",
+    "chrome": "compact",
+    "appearance": "auto",
+    "embedding": "auto"
+  },
+  "integration": {
+    "sdk": false,
+    "agent": false
+  }
+}

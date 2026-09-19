@@ -12,8 +12,35 @@ import automation
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def managed_check(folder):
+    """A managed-web-app starter: the schema, plus what the schema cannot say.
+
+    The starter deliberately still carries its placeholders -- it is a thing to
+    fill in, not a package to install -- so this checks that it is *shaped*
+    right and that its own validator refuses it for the right reasons. A starter
+    whose validator passed would be a starter that had stopped asking the author
+    for the checksums.
+    """
+    manifest = json.loads((folder / 'app.json').read_text(encoding='utf-8'))
+    schema = json.loads((ROOT / 'scripts/manifest-v3.schema.json').read_text(encoding='utf-8'))
+    Draft202012Validator(schema).validate(manifest)
+    assert manifest['service']['trust'] == 'trusted-native'
+    assert {(a['os'], a['arch']) for a in manifest['service']['artifacts']}, 'no artifacts'
+    for name in ('PACKAGING.md', 'validate.mjs', manifest['source']['licenseFile']):
+        path = (folder / name).resolve()
+        assert path.is_relative_to(folder.resolve()) and path.is_file(), 'Missing starter file: ' + name
+    checked = subprocess.run(
+        ['node', str(folder / 'validate.mjs'), str(folder)], capture_output=True, text=True)
+    assert checked.returncode != 0, 'The starter validator accepted an unfilled starter'
+    for expected in ('REPLACE-ME', 'placeholder'):
+        assert expected in checked.stderr, 'The starter validator did not ask for ' + expected
+    return manifest
+
+
 def app_check(folder):
     manifest = json.loads((folder / 'app.json').read_text(encoding='utf-8'))
+    if manifest.get('schemaVersion') == 3:
+        return managed_check(folder)
     schema = json.loads((ROOT / 'scripts/manifest-v2.schema.json').read_text(encoding='utf-8'))
     Draft202012Validator(schema).validate(manifest)
     paths = [manifest['runtime']['static']['entry']]

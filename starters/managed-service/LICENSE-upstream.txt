@@ -1,0 +1,8 @@
+Replace this file with the upstream project's own licence text.
+
+It travels with the package so that whoever installs the application can read
+the terms of the software they are about to run, and so that redistributing a
+build keeps the attribution its authors asked for. Vela shows the first few
+kilobytes of this file in the install review.
+
+Do not leave this placeholder in a package you publish.
