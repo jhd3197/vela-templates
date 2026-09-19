@@ -14,7 +14,11 @@
   size, rejects a `latest` URL or an argument placeholder Vela cannot fill, and
   can probe a running application's readiness path. The starter is deliberately
   left unfilled, and its own validator refuses it until an author supplies real
-  release metadata.
+  release metadata. PACKAGING.md also states the one compatibility rule a
+  browser check turned up: a Vela window frames an app cross-site, so an
+  application whose session cookie is `SameSite=Lax` or `Strict` cannot stay
+  signed in inside one, and `view.embedding: "external"` is how a package says
+  so in advance.
 - A shared app layout every starter now ships: `vela-app.css` and
   `vela-theme.js` give an app the Vela server's surfaces, spacing, controls and
   light/dark appearance without sharing host code, DOM or credentials. The

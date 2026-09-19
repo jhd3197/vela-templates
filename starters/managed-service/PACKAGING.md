@@ -119,6 +119,30 @@ or a frame-blocking CSP. Vela never strips an upstream frame defence to force an
 application into a window; if the application refuses to be framed, set
 `external` so Vela offers a browser tab instead of a blank rectangle.
 
+### Will it work inside a window?
+
+Vela shows a managed app in a window by putting it in a frame on its own
+hostname. That frame is **cross-site** with the Vela dashboard, and there is no
+way for it not to be: giving the application a hostname of its own is what lets
+it own its whole address, and a different hostname is a different site.
+
+That has one consequence worth knowing before you package anything:
+
+> An application whose session cookie says `SameSite=Lax` or `SameSite=Strict`
+> will not stay signed in inside a Vela window. The browser will not send that
+> cookie to a page shown inside another page, and Vela does not rewrite it --
+> an application's cookie policy is the application's to choose.
+
+An application is usable in a window when it authenticates with a bearer token
+held in its own page, or with a cookie it sets `SameSite=None; Secure`. Vela's
+own gateway cookie is `SameSite=None`, so a browser that blocks cookies inside
+frames altogether will show Vela's "cannot open in this window" page with a link
+that opens the app in a tab.
+
+Check this early. If the application cannot keep a session in a frame, set
+`view.embedding` to `external` so Vela offers a browser tab from the start
+instead of a window that quietly signs the person out.
+
 ## Checking your package
 
 ```bash
