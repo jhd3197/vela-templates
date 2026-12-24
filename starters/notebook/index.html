@@ -27,7 +27,17 @@
   </div>
   <div class="vela-surface-body notebook">
     <label for="note" class="vela-panel-title" style="padding:0">Your notes</label>
-    <textarea id="note" disabled></textarea>
+    <textarea id="note" disabled maxlength="100000"></textarea>
+    <details id="import-text" hidden>
+      <summary>Import text</summary>
+      <label>Choose a UTF-8 text file (100 KB max)
+        <input id="file" type="file" accept=".txt,text/plain">
+      </label>
+      <div id="preview" hidden>
+        <pre id="sample" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:10rem;overflow:auto"></pre>
+        <button class="vela-btn" id="append" type="button">Append to draft</button>
+      </div>
+    </details>
     <div class="notebook-actions">
       <button class="vela-btn vela-btn-primary" id="save" disabled>Save</button>
       <button class="vela-btn" id="reload">Discard edits and reload</button>
@@ -44,7 +54,47 @@ async function save(){if(busy)throw Error('Save in progress');busy=true;button.d
 note.oninput=()=>Vela.setUnsavedChanges(true).catch(error=>status.textContent=error.message);
 button.onclick=()=>save().catch(()=>{});Vela.onSave(save);
 document.getElementById('reload').onclick=()=>read().catch(error=>status.textContent=error.message);
-Vela.ready.then(read).catch(error=>status.textContent=error.message);
+const picker = document.getElementById('file');
+const preview = document.getElementById('preview');
+const sample = document.getElementById('sample');
+let selection = 0;
+picker.onchange = async () => {
+  const current = ++selection;
+  preview.hidden = true;
+  sample.textContent = '';
+  try {
+    const text = await Vela.files.readText(picker.files[0]);
+    if (current !== selection || text == null) return;
+    sample.textContent = text;
+    preview.hidden = false;
+  } catch (error) {
+    if (current === selection) status.textContent = error.message;
+  }
+};
+document.getElementById('append').onclick = () => {
+  if (busy || note.disabled || preview.hidden) return;
+  const draft = note.value + (note.value ? '\n' : '') + sample.textContent;
+  if (draft.length > note.maxLength) {
+    status.textContent = 'This import would exceed the note limit. Your draft is unchanged.';
+    return;
+  }
+  note.value = draft;
+  note.dispatchEvent(new Event('input'));
+  picker.value = '';
+  sample.textContent = '';
+  preview.hidden = true;
+  status.textContent = 'Added to draft. Save to keep it.';
+};
+Vela.ready.then(async () => {
+  const info = await Vela.system?.info();
+  const storage = info?.services?.['storage.read'];
+  if (storage && (!storage.granted || !storage.available)) {
+    status.textContent = 'Storage is unavailable in this window.';
+    return;
+  }
+  await read();
+  document.getElementById('import-text').hidden = !Vela.files?.readText;
+}).catch(error => status.textContent = error.message);
 // Seamless view: leave room for the host's reserved exit control. In hub and
 // compact views the host draws its own chrome outside this frame instead.
 Vela.onContext(context=>{const rect=context.viewport?.hostControl;document.getElementById('surface').style.paddingTop=rect?Math.max(0,rect.y+rect.height+12)+'px':'0px';});

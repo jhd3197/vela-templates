@@ -4,6 +4,9 @@
 
 ### Added
 
+- Notebook users can preview a local UTF-8 file before appending it to a draft.
+  Saving is still explicit. Older SDKs keep the original editor.
+
 - **`starters/managed-service`**: a starter for packaging an application that
   already runs as its own HTTP server, so Vela can install it, run it and
   publish it on a web address of its own. It carries a manifest v3 skeleton with
