@@ -107,6 +107,8 @@ const defaultView = {
  * load   async ({ request, reason, state }) => data, for the real service
  * demo   () => data, synthetic and never mixed with real data
  * onReset({ from, to })  the binding changed: forget anything that came from it
+ * explain (reply) => a better sentence for an answer that was not a good one,
+ *         such as "It is still starting", or null
  */
 export function createService({
   vela,
@@ -114,6 +116,7 @@ export function createService({
   load,
   demo,
   onReset = () => {},
+  explain = () => null,
   pollMs = POLL_MS,
   clock = defaultClock,
   view = defaultView,
@@ -175,7 +178,10 @@ export function createService({
       }
       if (mine !== generation) throw superseded();
       const failure = errorFromReply(reply, name);
-      if (failure) throw failure;
+      if (failure) {
+        failure.message = explain(reply) || failure.message;
+        throw failure;
+      }
       return reply;
     } finally {
       release();

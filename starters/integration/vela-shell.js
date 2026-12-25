@@ -14,7 +14,7 @@ import { button, clockTime, dateTime, h, icon, iconButton, mount, toast } from '
  * item     (id, shell) => ({ title, body }), the item opened beside the screen
  * onOpen   (id, shell), when an item is opened, to read more about it
  * service  { name, load, demo, setup: { title, text, steps, note }, secret,
- *          pollMs, onReset, live } for an app that reads a service
+ *          pollMs, onReset, explain, live } for an app that reads a service
  * saved    { initial, normalise, sample, tied: { what, inUse, reset } }. `tied`
  *          marks choices that mean nothing on another account.
  * desk     (shell) => ({ widgetId: summary }). An empty summary clears it.
@@ -32,7 +32,7 @@ export function createShell(app) {
 
   const saved = app.saved ? createDocument({ vela, initial: app.saved.initial, normalise: app.saved.normalise }) : null;
   const service = source
-    ? createService({ vela, name: source.name, load, demo: () => source.demo(shell), onReset, ...(source.pollMs ? { pollMs: source.pollMs } : {}) })
+    ? createService({ vela, name: source.name, load, demo: () => source.demo(shell), onReset, ...(source.explain ? { explain: source.explain } : {}), ...(source.pollMs ? { pollMs: source.pollMs } : {}) })
     : null;
 
   const isDemo = () => service?.state.mode === 'demo';

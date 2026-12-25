@@ -127,6 +127,16 @@ test('a failure keeps the last reading and its time, and waits longer each time'
   assert.deepEqual([world.service.state.phase, world.service.state.data, world.waiting()[0]], ['ready', 'back', POLL_MS]);
 });
 
+test('an app can say better what a failed answer means', async () => {
+  const world = bench({ reply: async () => ({ status: 503, body: { state: 'starting' } }), explain: (reply) => (reply.body.state === 'starting' ? 'Example is still starting.' : null) });
+  await world.service.start();
+  await flush();
+  assert.deepEqual([world.service.state.error.kind, world.service.state.error.message], ['offline', 'Example is still starting.']);
+  world.reply = async () => ({ status: 500, body: {} });
+  await world.service.refresh();
+  assert.match(world.service.state.error.message, /problem of its own \(500\)/);
+});
+
 test('a refused credential stops polling until a person acts', async () => {
   const world = bench();
   await world.service.start();
