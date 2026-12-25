@@ -43,6 +43,8 @@ export const freePort = () =>
   });
 
 const PREFIX = 'vela-app-test-';
+// A new Vela downloads its wallpapers. A test has no use for them and stays offline.
+const NOWHERE = 'offline://';
 
 export async function startVela({ env = {}, keep } = {}) {
   if (!existsSync(velaRoot)) throw new Error(`No Vela at ${velaRoot}. Set VELA_ROOT to a Vela checkout or to the Vela Server program.`);
@@ -61,7 +63,7 @@ export async function startVela({ env = {}, keep } = {}) {
       cwd: program ? temp : velaRoot,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...inherited, VELA_DATA_DIR: path.join(temp, 'data'), VELA_APPS_DIR: path.join(temp, 'apps'), PYTHONDONTWRITEBYTECODE: '1', ...env },
+      env: { ...inherited, VELA_DATA_DIR: path.join(temp, 'data'), VELA_APPS_DIR: path.join(temp, 'apps'), PYTHONDONTWRITEBYTECODE: '1', VELA_WALLPAPER_BASE_URL: NOWHERE, ...env },
     });
     child.stdout.on('data', (data) => (output += data));
     child.stderr.on('data', (data) => (output += data));

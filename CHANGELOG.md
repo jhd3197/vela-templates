@@ -31,7 +31,7 @@
   notes above it come and go, a slow read never brings back an older document,
   and a picture that fails once is asked for again.
 - **`repository/`**: what the generator puts around an app: tests with a pretend
-  service and a disposable Vela, checks and release workflows, a ZIP builder
+  service and a disposable Vela that stays offline, checks and release workflows, a ZIP builder
   whose bytes do not depend on the computer, and a listing draft.
 - Notebook users can preview a local UTF-8 file before appending it to a draft.
   Saving is still explicit. Older SDKs keep the original editor.
