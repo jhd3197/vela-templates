@@ -106,3 +106,43 @@ test('a demo saves nothing and leaves the real document as it was', async () => 
   a.document.attach();
   assert.deepEqual(a.document.value.items, ['real']);
 });
+
+test('a demo opened during a save shows only its own things', async () => {
+  const store = server({ items: ['real'] });
+  const { document } = await open(store);
+  const saving = document.change(add('mine'));
+  document.detach({ items: ['made up'] });
+  await saving;
+  assert.deepEqual(document.value.items, ['made up']);
+  assert.deepEqual(store.value.items, ['real', 'mine'], 'what was already sent is saved');
+  document.attach();
+  assert.deepEqual(document.value.items, ['real', 'mine']);
+  await document.change(add('next'));
+  assert.deepEqual(store.value.items, ['real', 'mine', 'next']);
+});
+
+test('another client winning that save does not reach into the demo', async () => {
+  const store = server();
+  const a = await open(store);
+  const b = await open(store);
+  await a.document.change(add('from a'));
+  const saving = b.document.change(add('from b'));
+  b.document.detach({ items: ['made up'] });
+  await saving;
+  assert.deepEqual(b.document.value.items, ['made up']);
+  assert.equal(b.document.state.conflict, null);
+  b.document.attach();
+  assert.deepEqual(b.document.value.items, ['from a']);
+});
+
+test('a change made right after the demo ends is not lost to the older save', async () => {
+  const store = server();
+  const { document } = await open(store);
+  const saving = document.change(add('one'));
+  document.detach({ items: [] });
+  document.attach();
+  document.change(add('two'));
+  await saving;
+  assert.deepEqual(store.value.items, ['one', 'two']);
+  assert.equal(document.state.dirty, false);
+});

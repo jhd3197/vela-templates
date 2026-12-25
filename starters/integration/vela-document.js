@@ -14,6 +14,7 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
   let writing = null;
   let loaded = false;
   let detached = false; // a demo: change the screen, save nothing
+  let line = 0; // counts demos started and ended: a save belongs to the one it began in
   const listeners = new Set();
 
   const applied = (base) =>
@@ -33,17 +34,24 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
     if (detached || conflict || !pending.length) return;
     if (writing) return writing;
     writing = (async () => {
-      while (pending.length && !conflict) {
+      while (pending.length && !conflict && !detached) {
         const batch = pending.length;
+        const mine = line;
         const value = applied(saved);
         publish();
         try {
           const answer = await vela.storage.write(value, revision);
           saved = normalise(answer.value ?? value);
           revision = answer.revision;
-          pending = pending.slice(batch);
+          // `pending` is no longer what was sent when a demo began meanwhile.
+          if (mine === line) pending = pending.slice(batch);
           error = null;
         } catch (failure) {
+          if (mine !== line) {
+            // Those edits were given up with the screen they were made on.
+            await read().catch(() => {});
+            continue;
+          }
           if (failure.status === 409) {
             const answer = await vela.storage.read();
             conflict = { value: normalise(answer.value ?? structuredClone(initial)), revision: answer.revision };
@@ -127,11 +135,13 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
     // A demo document lives in this window only. Turning it off drops it.
     detach(value) {
       detached = true;
+      line += 1;
       pending = value ? [() => structuredClone(value)] : [];
       publish();
     },
     attach() {
       detached = false;
+      line += 1;
       pending = [];
       publish();
     },
