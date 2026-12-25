@@ -1,0 +1,26 @@
+# secrets.yaml
+#   vela_address: https://vela.example.com/api/automations/hooks/REPLACE
+#   vela_secret: the secret Vela showed once
+
+# configuration.yaml
+rest_command:
+  tell_vela:
+    url: !secret vela_address
+    method: post
+    content_type: application/json
+    headers:
+      X-Vela-Automation-Secret: !secret vela_secret
+    payload: '{{ {"id": id, "title": title, "text": text} | to_json }}'
+
+# automations.yaml
+- alias: Tell Vela that somebody is home
+  triggers:
+    - trigger: state
+      entity_id: zone.home
+      from: "0"
+  actions:
+    - action: rest_command.tell_vela
+      data:
+        id: "{{ now().isoformat() }}"
+        title: Welcome home
+        text: "At {{ now().strftime('%H:%M') }}"

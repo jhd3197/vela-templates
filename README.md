@@ -3,6 +3,8 @@
 Developer starters and connection recipes, separate from the app catalog.
 `starters/` contains editable starters; `recipes/` documents connections to
 existing software and contains no installation commands or executable hooks.
+[`recipes/handoffs/`](recipes/handoffs/README.md) has flows for n8n, Node-RED and
+Home Assistant that start an automation in Vela.
 
 | You want | Starter | Manifest |
 | --- | --- | --- |

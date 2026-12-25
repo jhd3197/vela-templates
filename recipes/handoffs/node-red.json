@@ -1,0 +1,111 @@
+[
+  {
+    "id": "7e1a000000000001",
+    "type": "tab",
+    "label": "Tell Vela",
+    "disabled": false,
+    "info": "Fill in both environment variables in the properties of this flow.",
+    "env": [
+      {
+        "name": "VELA_ADDRESS",
+        "value": "https://vela.example.com/api/automations/hooks/REPLACE",
+        "type": "str"
+      },
+      {
+        "name": "VELA_SECRET",
+        "value": "",
+        "type": "cred"
+      }
+    ]
+  },
+  {
+    "id": "7e1a000000000002",
+    "type": "inject",
+    "z": "7e1a000000000001",
+    "name": "Replace this with what happens",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "Backup finished",
+    "payload": "3 GB",
+    "payloadType": "str",
+    "x": 170,
+    "y": 80,
+    "wires": [
+      [
+        "7e1a000000000003"
+      ]
+    ]
+  },
+  {
+    "id": "7e1a000000000003",
+    "type": "function",
+    "z": "7e1a000000000001",
+    "name": "Say it to Vela",
+    "func": "// Vela refuses a body it has already accepted, so each message has its own id.\nmsg.method = 'POST';\nmsg.url = env.get('VELA_ADDRESS');\nmsg.headers = { 'Content-Type': 'application/json', 'X-Vela-Automation-Secret': env.get('VELA_SECRET') };\nmsg.payload = { id: msg._msgid, title: String(msg.topic || 'Node-RED'), text: String(msg.payload) };\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 80,
+    "wires": [
+      [
+        "7e1a000000000004"
+      ]
+    ]
+  },
+  {
+    "id": "7e1a000000000004",
+    "type": "http request",
+    "z": "7e1a000000000001",
+    "name": "Send",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 590,
+    "y": 80,
+    "wires": [
+      [
+        "7e1a000000000005"
+      ]
+    ]
+  },
+  {
+    "id": "7e1a000000000005",
+    "type": "debug",
+    "z": "7e1a000000000001",
+    "name": "Answer",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "statusCode",
+    "statusType": "msg",
+    "x": 750,
+    "y": 80,
+    "wires": []
+  }
+]

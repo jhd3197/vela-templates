@@ -13,6 +13,9 @@
   a labelled demo, reads long lists in parts, keeps the last answer with its
   date when the service fails, and asks before it uses old favorites with
   another account.
+- **`recipes/handoffs/`**: flows for n8n, Node-RED and Home Assistant that start
+  an automation in Vela. The secret stays in the program's own credentials, and
+  sending the same message twice does nothing twice.
 - **`kit/`**: the one source of the files that start with `vela-`: the frame
   around an app, reading a service, saving, pictures and controls.
   `scripts/sync-kit.py` copies them and the checks fail when a copy differs.
