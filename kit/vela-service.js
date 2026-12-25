@@ -17,6 +17,9 @@
 
 export const POLL_MS = 30_000;
 export const MAX_BACKOFF_MS = 300_000;
+// An app that reads seldom still notices this soon that its owner connected
+// something else, or nothing. Only Vela is asked.
+export const CHECK_MS = 30_000;
 export const CONCURRENCY = 2;
 
 export class ServiceError extends Error {
@@ -191,8 +194,24 @@ export function createService({
     }
     if (state.mode === 'demo' || (state.error && NEEDS_OWNER.has(state.error.kind))) return;
     const wait = Math.min(pollMs * 2 ** Math.min(failures, 5), failures ? MAX_BACKOFF_MS : pollMs);
-    publish({ nextAt: clock.now() + wait });
-    timer = clock.set(() => refresh('timer'), wait);
+    const due = clock.now() + wait;
+    publish({ nextAt: due });
+    if (failures) timer = clock.set(() => refresh('timer'), wait);
+    else waitUntil(due);
+  }
+
+  function waitUntil(due) {
+    const left = due - clock.now();
+    timer = clock.set(left > CHECK_MS ? () => stillConnected(due) : () => refresh('timer'), Math.min(left, CHECK_MS));
+  }
+
+  async function stillConnected(due) {
+    const waited = timer;
+    const status = await vela.connections.status().catch(() => null);
+    // Something else was asked, or the app was put away, meanwhile.
+    if (timer !== waited || cycle || !view.visible()) return;
+    if (status && bindingOf(status) !== state.binding) refresh('changed');
+    else waitUntil(due);
   }
 
   async function run(reason) {
@@ -314,6 +333,7 @@ export function createService({
       started = false;
       generation += 1;
       clock.clear(timer);
+      timer = null;
       stopWatching();
       listeners.clear();
     },

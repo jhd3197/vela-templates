@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createService, settleAll, bindingOf, errorFromVela, errorFromReply, CONCURRENCY, POLL_MS, MAX_BACKOFF_MS } from '../kit/vela-service.js';
+import { createService, settleAll, bindingOf, errorFromVela, errorFromReply, CHECK_MS, CONCURRENCY, POLL_MS, MAX_BACKOFF_MS } from '../kit/vela-service.js';
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const deferred = () => {
@@ -81,6 +81,29 @@ test('it refreshes while visible, stops while hidden and looks again on return',
   assert.equal(world.calls.invoke.length, 2);
   await world.show(true);
   assert.equal(world.calls.invoke.length, 3);
+  world.service.stop();
+  assert.deepEqual(world.waiting(), []);
+});
+
+test('an app that reads seldom still notices another connection soon', async () => {
+  const world = bench({ pollMs: CHECK_MS * 10 });
+  await world.service.start();
+  assert.equal(world.service.state.nextAt, world.service.state.loadedAt + CHECK_MS * 10);
+  await world.advance(CHECK_MS);
+  await world.advance(CHECK_MS);
+  assert.equal(world.calls.invoke.length, 1);
+  assert.equal(world.calls.status, 3);
+  world.status = { connected: true, endpoint: 'http://b', revision: 'r2' };
+  await world.advance(CHECK_MS);
+  assert.equal(world.calls.invoke.length, 2);
+  assert.deepEqual(world.calls.resets.at(-1), { from: 'r1', to: 'r2' });
+  // Nobody else changes it: the service itself is read when its time comes.
+  for (let check = 0; check < 10; check++) await world.advance(CHECK_MS);
+  assert.equal(world.calls.invoke.length, 3);
+  world.status = { connected: false };
+  await world.advance(CHECK_MS);
+  assert.equal(world.service.state.phase, 'setup');
+  assert.equal(world.service.state.data, null);
   world.service.stop();
   assert.deepEqual(world.waiting(), []);
 });
