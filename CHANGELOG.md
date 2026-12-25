@@ -16,6 +16,8 @@
 - **`kit/`**: the one source of the files that start with `vela-`: the frame
   around an app, reading a service, saving, pictures and controls.
   `scripts/sync-kit.py` copies them and the checks fail when a copy differs.
+  Pictures already on screen keep their address, one whose address ended is
+  asked for again, and a demo can draw its own.
 - **`repository/`**: what the generator puts around an app: tests with a pretend
   service and a disposable Vela, checks and release workflows, a ZIP builder
   whose bytes do not depend on the computer, and a listing draft.
