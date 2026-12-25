@@ -9,8 +9,8 @@ const AGED_MS = 60_000;
 
 /**
  * changed  a picture became known or was lost, so draw again
- * standIn  (id, params) => address or null. Used instead of asking Vela, for a
- *          demo that draws its own pictures.
+ * standIn  (id, params) => address, or false for one without a picture. Used
+ *          instead of asking Vela, for a demo that draws its own. Null asks.
  */
 export function createPictures({ vela, changed = () => {}, standIn = () => null, now = () => Date.now() }) {
   const known = new Map(); // key -> { url, at, until, shown } or { missing, until }
@@ -51,7 +51,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
   return {
     url(id, params) {
       const made = standIn(id, params);
-      if (made) return made;
+      if (made || made === false) return made || null;
       const key = JSON.stringify([id, params]);
       const found = known.get(key);
       // One that is on screen stays: a newer address would only load it twice.
@@ -59,6 +59,12 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
       if (!wanted.size) queueMicrotask(ask);
       wanted.set(key, { id, params });
       return found?.url || null;
+    },
+    /** Whether there is no picture, and not only none yet. */
+    missing(id, params) {
+      if (standIn(id, params) === false) return true;
+      const found = known.get(JSON.stringify([id, params]));
+      return Boolean(found?.missing && found.until > now());
     },
     // What became of an address. `picture` says so by itself.
     shown(id, params, src) {

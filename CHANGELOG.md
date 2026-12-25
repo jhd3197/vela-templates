@@ -17,7 +17,7 @@
   around an app, reading a service, saving, pictures and controls.
   `scripts/sync-kit.py` copies them and the checks fail when a copy differs.
   Pictures already on screen keep their address, one whose address ended is
-  asked for again, and a demo can draw its own. A picture in the panel of an
+  asked for again, and a demo can draw its own, or say it has none. A picture in the panel of an
   open item keeps its height when the panel is long. An app that reads its
   service seldom still notices within half a minute that it was disconnected or
   that another service was connected.

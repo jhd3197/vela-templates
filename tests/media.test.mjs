@@ -88,3 +88,19 @@ test('a demo draws its own pictures and Vela is not asked', async () => {
   await settle();
   assert.equal(asked.length, 0);
 });
+
+test('an app can tell that there is no picture from not having one yet', async () => {
+  const world = bench();
+  world.pictures.url('thumb', { id: 'a' });
+  assert.equal(world.pictures.missing('thumb', { id: 'a' }), false);
+  await settle();
+  world.pictures.lost('thumb', { id: 'a' }, 'ticket-1');
+  assert.equal(world.pictures.missing('thumb', { id: 'a' }), true);
+  // A demo that has no picture for something must not ask the service instead.
+  const asked = [];
+  const demo = createPictures({ vela: { media: { open: async (items) => asked.push(items) } }, standIn: () => false });
+  assert.equal(demo.url('thumb', { id: 'a' }), null);
+  assert.equal(demo.missing('thumb', { id: 'a' }), true);
+  await settle();
+  assert.equal(asked.length, 0);
+});
