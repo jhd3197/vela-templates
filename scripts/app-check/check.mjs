@@ -164,6 +164,8 @@ function checkManifest(manifest, report) {
   (link.allow || []).forEach((entry, index) => {
     if (!methods.includes(entry.split(' ')[0])) at(`/connection/allow/${index}`, 'allow-method', `a method in connection.methods (${methods.join(', ')})`, entry);
   });
+  for (const entry of Object.keys(link.wait || {}))
+    if (!(link.allow || []).includes(entry)) at(`/connection/wait/${entry.replaceAll('~', '~0').replaceAll('/', '~1')}`, 'wait-unknown', 'an entry of connection.allow, written the same way', entry);
   for (const method of link.allow ? methods : [])
     if (!link.allow.some((entry) => entry.startsWith(method + ' '))) at('/connection/methods', 'unused-method', 'only methods that connection.allow uses', method, 'Ask for no more than the app needs.');
   need(link.media, '/connection/media', 'media');

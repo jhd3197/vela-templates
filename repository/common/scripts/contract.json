@@ -1,10 +1,10 @@
 {
   "source": "vela-contracts",
   "version": "0.6.0",
-  "commit": "9fef3a4c5f5e4ed5e8a648d6ccdc9fcb11c781cd",
+  "commit": "0f8690c1e2899677aec37af54a55c84d85f84a58",
   "files": {
-    "manifest-v2.schema.json": "f8836c0b3e4bcc0237c646a5cc3968535a10e7b5547a4353c0f57407238f2785",
-    "app-check/check.mjs": "4bc67ac7dc0a6db8ec84a1b1f1c9a06a8272ae6ab01160189a108d09b2a7a454",
+    "manifest-v2.schema.json": "9bd74955c22abd1f42ce96cd7204c6cccfad7b38ed09cc7098ab5bda436adff2",
+    "app-check/check.mjs": "d9a20e094546c5c77692e63d6649992887b8e45dce75847ee6b9408d352bbfd3",
     "app-check/schema.mjs": "eef02da1de889517d65d1415ec73091e0a91ffd79aec73f1d6f45273bbce1caf",
     "app-check/zip.mjs": "d79e38215f51be6abdf4b5ebbd00e7de223f082ac440d912ccbb7a27a4a8c66a",
     "sync-contract.py": "f1d754a2233bdce04c7187afd85f54bbd8fe6bd461ab5cf929e7ecbd6a916bf1"

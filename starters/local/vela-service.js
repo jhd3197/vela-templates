@@ -161,7 +161,8 @@ export function createService({
 
   // One mediated request. It throws a ServiceError for anything but a 2xx, and
   // for an answer that arrives after the connection it was asked of has gone.
-  async function requestFor(mine, path, { query, method = 'GET', body } = {}) {
+  // `seconds` repeats what `connection.wait` in app.json gives a slow request.
+  async function requestFor(mine, path, { query, method = 'GET', body, seconds } = {}) {
     if (state.mode === 'demo') throw new ServiceError('demo', 'The demo does not contact any service.');
     const release = await slot();
     try {
@@ -173,7 +174,7 @@ export function createService({
           path,
           ...(query ? { query } : {}),
           ...(body !== undefined ? { body } : {}),
-        });
+        }, { seconds });
       } catch (error) {
         if (mine !== generation) throw superseded();
         throw errorFromVela(error, name);
