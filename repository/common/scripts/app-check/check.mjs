@@ -33,6 +33,8 @@ export const CAPABILITIES = {
 
 const HOST_HEADERS = new Set(['host', 'cookie', 'connection', 'content-length', 'content-type', 'transfer-encoding',
   'upgrade', 'te', 'trailer', 'keep-alive', 'expect', 'proxy-authorization']);
+// Never read out of an answer, even to put back into an address of the same service.
+const HIDDEN_HEADERS = new Set(['set-cookie', 'authorization', 'www-authenticate']);
 const CREDENTIALS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
   [/\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b/, 'a GitHub token'],
@@ -103,7 +105,10 @@ export function permissions(manifest) {
     for (const entry of link.allow || []) add(`allow:${entry}`, `Only: ${entry}`);
     if (!link.allow) add('allow:any', 'Any address on that service');
     if (link.secret) add('secret', `Use the ${link.secret.label} you save in Vela`);
-    for (const media of link.media || []) add(`media:${media.id}`, `Show ${media.types.join(', ')} from ${media.path}`);
+    for (const media of link.media || []) {
+      add(`media:${media.id}`, `Show ${media.types.join(', ')} from ${media.path}`);
+      for (const [name, from] of Object.entries(media.fetched || {})) add(`media:${media.id}:${name}:${from.path}`, `Let Vela read ${from.header} from ${from.path} for those pictures`);
+    }
     for (const command of link.commands || []) add(`command:${command.id}:${Object.keys(command.states)}`, `Ask to: ${command.title} (${Object.values(command.states).map((state) => state.title).join(', ')})`);
     for (const read of link.live?.reads || []) add(`live:${read}`, `Follow ${read} from that service`);
   }
@@ -159,6 +164,13 @@ function checkManifest(manifest, report) {
   for (const method of link.allow ? methods : [])
     if (!link.allow.some((entry) => entry.startsWith(method + ' '))) at('/connection/methods', 'unused-method', 'only methods that connection.allow uses', method, 'Ask for no more than the app needs.');
   need(link.media, '/connection/media', 'media');
+  (link.media || []).forEach((media, index) => {
+    const used = [media.path, ...Object.values(media.query || {})].flatMap(holes);
+    for (const [name, from] of Object.entries(media.fetched || {})) {
+      if (!used.includes(name)) at(`/connection/media/${index}/fetched`, 'unused-value', `{${name}} in the path or query`, 'nowhere', 'Remove it, or use it.');
+      if (HIDDEN_HEADERS.has(from.header.toLowerCase())) at(`/connection/media/${index}/fetched/${name}/header`, 'host-header', 'a header made for this', from.header);
+    }
+  });
   need(link.commands, '/connection/commands', 'commands');
   need(link.live, '/connection/live', 'live');
   (link.commands || []).forEach((command, index) => {
