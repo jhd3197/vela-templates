@@ -12,8 +12,10 @@ const SOON_MS = 3_000;
  * changed  a picture became known or was lost, so draw again
  * standIn  (id, params) => address, or false for one without a picture. Used
  *          instead of asking Vela, for a demo that draws its own. Null asks.
+ * refused  () => true while the service refuses the key. What is on screen
+ *          stays, and nothing else is loaded with a key that does not work.
  */
-export function createPictures({ vela, changed = () => {}, standIn = () => null, now = () => Date.now(), later = setTimeout }) {
+export function createPictures({ vela, changed = () => {}, standIn = () => null, refused = () => false, now = () => Date.now(), later = setTimeout }) {
   const known = new Map(); // key -> { url, at, until, shown } or { missing, until }
   const wanted = new Map();
   const failed = new Set(); // failed once: the next time is believed for longer
@@ -65,6 +67,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
       if (made || made === false) return made || null;
       const key = JSON.stringify([id, params]);
       const found = known.get(key);
+      if (refused()) return found?.shown ? found.url : null;
       // One that is on screen stays: a newer address would only load it twice.
       if (found && (found.shown || found.until > now())) return found.url || null;
       if (!wanted.size) queueMicrotask(ask);

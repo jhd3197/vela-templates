@@ -4,14 +4,14 @@ import { createPictures } from '../kit/vela-media.js';
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function bench(answer = (item, n) => ({ url: `ticket-${n}`, expiresIn: 600 })) {
+function bench(answer = (item, n) => ({ url: `ticket-${n}`, expiresIn: 600 }), options = {}) {
   let at = 1_000_000;
   let count = 0;
   const asked = [];
   const world = { asked, drawn: 0, wait: (ms) => (at += ms) };
   const vela = { media: { open: async (items) => (asked.push(items), { items: items.map((item) => answer(item, ++count)) }) } };
   world.vela = vela;
-  world.pictures = createPictures({ vela, changed: () => (world.drawn += 1), now: () => at, later: () => {} });
+  world.pictures = createPictures({ vela, changed: () => (world.drawn += 1), now: () => at, later: () => {}, ...options });
   return world;
 }
 
@@ -46,6 +46,21 @@ test('one that fails at once is tried once more, then left alone for a while', a
   world.wait(241_000);
   await want();
   assert.equal(world.asked.length, 3);
+});
+
+test('nothing more is loaded while the service refuses the key', async () => {
+  let refused = false;
+  const world = bench(undefined, { refused: () => refused });
+  const ids = ['shown', 'not yet'];
+  ids.forEach((id) => world.pictures.url('thumb', { id }));
+  await settle();
+  world.pictures.shown('thumb', { id: 'shown' }, 'ticket-1');
+  refused = true;
+  assert.deepEqual([...ids, 'new'].map((id) => world.pictures.url('thumb', { id })), ['ticket-1', null, null]);
+  await settle();
+  assert.equal(world.asked.length, 1);
+  refused = false;
+  assert.equal(world.pictures.url('thumb', { id: 'not yet' }), 'ticket-2');
 });
 
 test('a refused group is asked for again after a moment', async () => {
