@@ -172,7 +172,8 @@ export function createShell(app) {
     const { phase, refreshing, loadedAt } = service.state;
     if (refreshing) return 'Refreshing…';
     if (phase === 'ready' && loadedAt) return `${follow ? 'Live' : 'Updated'} ${clockTime(loadedAt, true)}`;
-    return { stale: 'Not current', denied: `${source.secret || 'Key'} refused`, failed: 'Not reachable' }[phase] || '';
+    const secret = source.secret || 'key';
+    return { stale: 'Not current', denied: `${secret[0].toUpperCase()}${secret.slice(1)} refused`, failed: 'Not reachable' }[phase] || '';
   }
 
   function screen(tab) {
