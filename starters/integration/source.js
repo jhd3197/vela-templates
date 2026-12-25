@@ -6,7 +6,8 @@
 // "free". An empty pointer is the whole answer.
 export default {
   name: 'Example service',
-  // What the owner has to paste, in the service's own words.
+  // What the owner has to paste, in the service's own words. Null for a
+  // service that needs nothing; then remove connection.secret in app.json too.
   secret: 'API key',
 
   // A cheap request that only works when the address and the key are right.

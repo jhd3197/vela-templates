@@ -90,7 +90,7 @@ function options({ value, demo: isDemo, service }) {
       !shell.granted('widgets')
         ? h('p', { class: 'dim' }, 'This app was installed without permission to show summaries on the desk.')
         : h('label', { class: 'choice' }, h('input', { type: 'checkbox', checked: value.desk, disabled: isDemo, onChange: (event) => shell.save(edits.desk(event.target.checked)) }), h('span', {}, h('strong', {}, 'Show the readings on the desk'), h('span', { class: 'dim' }, 'Anyone who can see the desk can see them. They update while this app is open.')))),
-    h('section', { class: 'panel' }, h('h2', {}, 'What is kept'), h('p', {}, `Vela saves your favorites and these options. What ${NAME} answers is not saved, and your ${source.secret} stays with Vela and never reaches this app.`)),
+    h('section', { class: 'panel' }, h('h2', {}, 'What is kept'), h('p', {}, `Vela saves your favorites and these options. What ${NAME} answers is not saved${source.secret ? `, and your ${source.secret} stays with Vela and never reaches this app` : ''}.`)),
   ];
 }
 
@@ -123,7 +123,7 @@ const shell = createShell({
       text: `This app reads from ${NAME}, which you already run or use. It cannot change anything there.`,
       steps: [
         ['Address.', `Where ${NAME} answers, such as https://service.example.com or http://192.168.1.20:8080. The Vela server has to be able to reach it.`],
-        [`${source.secret}.`, `Create one in ${NAME} and paste it in the same place. Vela keeps it on the server, and this app never sees it.`],
+        ...(source.secret ? [[`${source.secret}.`, `Create one in ${NAME} and paste it in the same place. Vela keeps it on the server, and this app never sees it.`]] : []),
       ],
     },
   },
