@@ -35,8 +35,12 @@ export async function bench(run) {
   const outside = new Set();
   const allowed = new Set();
   const stops = [];
-  const vela = await startVela();
+  // The browser first: without one there is nothing to stop afterwards.
   const browser = await loadPlaywright().chromium.launch({ channel: process.env.VELA_BROWSER_CHANNEL || 'chrome' });
+  const vela = await startVela().catch(async (error) => {
+    await browser.close();
+    throw error;
+  });
 
   const t = {
     vela, browser, manifest, archive, shots, id, name, version,
@@ -184,7 +188,7 @@ export async function bench(run) {
         if (text) assert.equal((await entry.locator('.about-license').innerText()).replace(/\s+/g, ' ').trim(), text.replace(/\s+/g, ' ').trim(), part);
         await entry.locator('summary').click();
       }
-      t.step(`About names ${notices.parts.length} projects with their licenses`);
+      t.step(`About lists every project with its license (${notices.parts.length})`);
     },
 
     // Narrow, wide and low windows in both appearances, without scrolling
