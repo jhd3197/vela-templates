@@ -150,10 +150,16 @@ export function createShell(app) {
     if (error && ['stale', 'failed', 'denied', 'revoked'].includes(phase))
       say('error', error.message,
         (loadedAt ? ` What you see is from ${dateTime(loadedAt)}.` : '') +
-          (phase === 'denied' ? ` Replace the ${source.secret || 'key'} in App settings, then try again.` : phase !== 'revoked' && nextAt ? ` Trying again at ${clockTime(nextAt, true)}.` : ''),
+          (phase === 'denied' ? advice(error) : phase !== 'revoked' && nextAt ? ` Trying again at ${clockTime(nextAt, true)}.` : ''),
         button('Try now', () => service.refresh(), { disabled: refreshing }), settings());
     return list;
   }
+
+  // A new key helps against one that is wrong, not against one that may not.
+  const advice = ({ status }) => {
+    const secret = source.secret || 'key';
+    return status === 403 ? ` Allow it in ${source.name}, or save another ${secret} in App settings, then try again.` : ` Replace the ${secret} in App settings, then try again.`;
+  };
 
   function setup() {
     const { title, text, steps = [], note } = source.setup;

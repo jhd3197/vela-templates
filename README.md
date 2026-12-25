@@ -20,6 +20,7 @@ Home Assistant that start an automation in Vela.
 | `vela-shell.js` | Tabs, first setup, demo, notes about what went wrong, one open item, the desk |
 | `vela-service.js` | Reads the connected service: one refresh at a time, waits longer after a failure, never retries a refused key |
 | `vela-document.js` | Saves one document, and keeps both changes when two devices save at once |
+| `vela-sync.js` | Joins changes made on two devices at the same moment, and asks only when one would undo the other. Copy it when an app is edited all the time |
 | `vela-media.js` | Pictures from the connected service. Copy it when an app shows some |
 | `vela-files.js` | Saves and opens files, and shows text to copy when Vela cannot save its kind |
 | `vela-about.js` | The About section: which projects an app is made of, with their licenses |

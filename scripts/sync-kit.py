@@ -17,8 +17,9 @@ NOTEBOOK = ('vela-app.css', 'vela-theme.js', 'vela-viewport.js')
 
 def copies():
     kit = sorted(path.name for path in (ROOT / 'kit').iterdir() if path.is_file())
-    # Pictures are only for apps that show some; the kit keeps the file for them.
-    whole = [name for name in kit if name != 'vela-media.js']
+    # Not every app shows pictures or is edited on two devices at once. The kit
+    # keeps these files for the ones that do.
+    whole = [name for name in kit if name not in ('vela-media.js', 'vela-sync.js')]
     for starter, names in (('notebook', NOTEBOOK), ('local', whole), ('integration', whole)):
         for name in names:
             yield ROOT / 'kit' / name, ROOT / 'starters' / starter / name

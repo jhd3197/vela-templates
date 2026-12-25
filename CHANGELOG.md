@@ -8,6 +8,9 @@
   `third-party/`, with their license files. `tools/notices.mjs` writes
   `THIRD-PARTY.txt` for the package and the About section inside the app, and the
   release check fails when they differ.
+- `vela-sync.js` joins changes made on two devices at the same moment and asks only
+  when one would undo the other. A service that refuses to show something is no
+  longer answered with advice to replace the key.
 - `vela-files.js` saves and opens files with a size limit that is checked before
   reading, and shows text to copy for kinds of files Vela cannot save.
 - A list app can work out text from one entry, to copy or save, with `result` in
