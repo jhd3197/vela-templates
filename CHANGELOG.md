@@ -14,6 +14,8 @@
   `fields.js`. An app that reads a service can ask for the next part by counting
   items or pages, and name its own text and time. The tests, the pretend service
   and the listing pictures of a new app follow its own sample.
+- New apps are checked against contract 0.7, where a sign-in can ask for more than
+  a password.
 - The browser test bench can take an app through an update, a restart, a rollback
   and a new installation, open it in a Vela that grants nothing optional, and
   read the file a button saves.

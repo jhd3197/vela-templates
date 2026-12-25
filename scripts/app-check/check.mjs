@@ -105,6 +105,7 @@ export function permissions(manifest) {
     for (const entry of link.allow || []) add(`allow:${entry}`, `Only: ${entry}`);
     if (!link.allow) add('allow:any', 'Any address on that service');
     if (link.secret) add('secret', `Use the ${link.secret.label} you save in Vela`);
+    for (const item of link.secret?.login?.fields || []) add(`secret:${item.id}`, `Use the ${item.label} you save in Vela`);
     for (const media of link.media || []) {
       add(`media:${media.id}`, `Show ${media.types.join(', ')} from ${media.path}`);
       for (const [name, from] of Object.entries(media.fetched || {})) add(`media:${media.id}:${name}:${from.path}`, `Let Vela read ${from.header} from ${from.path} for those pictures`);
@@ -117,6 +118,22 @@ export function permissions(manifest) {
   for (const action of manifest.actions || []) add(`action:${action.id}`, `Offer "${action.title}" to other apps`);
   if (manifest.runtime?.process) add('native', 'Run a program with your computer account');
   return asked;
+}
+
+/** The values a sign-in body names are the ones the owner is asked for, and the other way round. */
+function checkSignIn(login, at, report) {
+  const where = '/connection/secret/login', fields = login.fields || [];
+  const named = Object.entries(login.body).flatMap(([key, value]) => (/^\$[A-Za-z][A-Za-z0-9_]*$/.test(value) && value !== '$secret' ? [[key, value.slice(1)]] : []));
+  for (const [key, id] of named) {
+    if (fields.some((item) => item.id === id)) continue;
+    // Without fields this was always fixed text, so an older manifest stays valid.
+    report({ level: login.fields ? 'error' : 'warning', code: 'unknown-value', file: 'app.json', field: `${where}/body/${key}`,
+      expected: '"$secret", "$<id>" of an entry in login.fields, or fixed text', actual: `"$${id}"`,
+      hint: login.fields ? 'Declare it in login.fields, or correct the name.' : 'It is sent exactly as written. Declare login.fields if the owner should enter it.' });
+  }
+  fields.forEach((item, index) => {
+    if (!named.some(([, id]) => id === item.id)) at(`${where}/fields/${index}`, 'unused-value', `"$${item.id}" in the sign-in body`, 'nowhere', 'Remove the field, or use it. Never ask for a value that is not needed.');
+  });
 }
 
 function checkManifest(manifest, report) {
@@ -142,7 +159,8 @@ function checkManifest(manifest, report) {
   if (granted.has('storage') && !manifest.data) at('/data', 'missing-data', 'a data schemaVersion', 'missing', 'Declare data.schemaVersion and data.schema.');
   if (manifest.view.surface === 'embedded' && !Object.keys(manifest.runtime).length) at('/runtime', 'missing-runtime', 'an entry page', 'nothing');
   for (const [field, list] of [['/actions', manifest.actions], ['/widgets', manifest.widgets], ['/topbar/menus', manifest.topbar?.menus],
-    ['/connection/media', manifest.connection?.media], ['/connection/commands', manifest.connection?.commands]]) {
+    ['/connection/media', manifest.connection?.media], ['/connection/commands', manifest.connection?.commands],
+    ['/connection/secret/login/fields', manifest.connection?.secret?.login?.fields]]) {
     const ids = (list || []).map((item) => item.id);
     for (const id of new Set(ids.filter((item, index) => ids.indexOf(item) !== index))) at(field, 'repeated-id', 'one entry per id', `"${id}" twice`);
   }
@@ -161,6 +179,8 @@ function checkManifest(manifest, report) {
   if (secretHeader && Object.keys(link.headers || {}).some((name) => name.toLowerCase() === secretHeader)) at('/connection/headers', 'secret-header', 'a header the secret does not use', secretHeader);
   if (secret?.login && Object.values(secret.login.body).filter((item) => item === '$secret').length !== 1)
     at('/connection/secret/login/body', 'login-secret', 'exactly one "$secret"', `${Object.values(secret.login.body).filter((item) => item === '$secret').length}`);
+  if (secret?.login) checkSignIn(secret.login, at, report);
+  if (secret?.login?.fields && link.live) at('/connection/live', 'live-sign-in', 'a key that is sent as it is', 'a sign-in with fields', 'The live connection signs in with the saved key itself.');
   (link.allow || []).forEach((entry, index) => {
     if (!methods.includes(entry.split(' ')[0])) at(`/connection/allow/${index}`, 'allow-method', `a method in connection.methods (${methods.join(', ')})`, entry);
   });
