@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createService, settleAll, bindingOf, errorFromVela, errorFromReply, CHECK_MS, CONCURRENCY, POLL_MS, MAX_BACKOFF_MS } from '../kit/vela-service.js';
+import { createService, inTurn, settleAll, bindingOf, errorFromVela, errorFromReply, CHECK_MS, CONCURRENCY, POLL_MS, MAX_BACKOFF_MS } from '../kit/vela-service.js';
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const deferred = () => {
@@ -245,4 +245,32 @@ test('an answer the adapter cannot read is reported as such', async () => {
   await world.service.start();
   assert.equal(world.service.state.error.kind, 'invalid');
   assert.doesNotMatch(world.service.state.error.message, /undefined/);
+});
+
+test('two updates at once end with the newest, and a failure stops nothing', async () => {
+  const sent = [];
+  const waits = [deferred(), deferred(), deferred()];
+  let value = 'old';
+  const publish = inTurn(async (how) => {
+    const seen = how ? 'cleared' : value;
+    const mine = waits[sent.length];
+    sent.push(seen);
+    await mine?.promise;
+  });
+  const first = publish();
+  await flush();
+  value = 'new';
+  const second = publish();
+  assert.equal(publish(), second);
+  const cleared = publish(true);
+  value = 'newest';
+  const last = publish();
+  await flush();
+  assert.deepEqual(sent, ['old']);
+  waits[0].reject(new Error('The host is busy'));
+  await assert.rejects(first);
+  waits[1].resolve();
+  waits[2].resolve();
+  await Promise.all([second, cleared, last]);
+  assert.deepEqual(sent, ['old', 'newest', 'cleared', 'newest']);
 });

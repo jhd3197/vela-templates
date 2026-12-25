@@ -349,6 +349,26 @@ export function createService({
   };
 }
 
+/**
+ * `run`, one call at a time. A call that waits and has not looked at anything
+ * yet serves everybody who asks for the same in the meantime.
+ */
+export function inTurn(run) {
+  let turn = Promise.resolve();
+  let waiting = null;
+  return (how) => {
+    if (waiting && waiting.how === how) return waiting.done;
+    const mine = { how };
+    mine.done = turn.then(() => {
+      if (waiting === mine) waiting = null;
+      return run(how);
+    });
+    waiting = mine;
+    turn = mine.done.catch(() => {});
+    return mine.done;
+  };
+}
+
 // Run jobs in order with a small limit, keeping going past individual failures
 // the caller says it can represent.
 export async function settleAll(jobs, tolerate = () => false) {

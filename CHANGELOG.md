@@ -22,6 +22,8 @@
 - **`kit/`**: the one source of the files that start with `vela-`: the frame
   around an app, reading a service, saving, pictures and controls.
   `scripts/sync-kit.py` copies them and the checks fail when a copy differs.
+  Desk summaries are sent one at a time, so an older one cannot replace a newer
+  one. No picture is loaded with a key that the service refused.
   Pictures already on screen keep their address, one whose address ended is
   asked for again, and a demo can draw its own, or say it has none. A picture in the panel of an
   open item keeps its height when the panel is long. An app that reads its

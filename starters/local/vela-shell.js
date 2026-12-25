@@ -4,7 +4,7 @@
 // An app brings its words, its screens and, when it reads a service, the code
 // that talks to it. Leave out `service` for an app that works alone.
 import { createDocument } from './vela-document.js';
-import { createService, fingerprint, ServiceError } from './vela-service.js';
+import { createService, fingerprint, inTurn, ServiceError } from './vela-service.js';
 import { button, clockTime, dateTime, h, icon, iconButton, mount, toast } from './vela-ui.js';
 
 /**
@@ -67,7 +67,7 @@ export function createShell(app) {
     view.open = null;
     unfollow();
     source.onReset?.(change, shell);
-    await publish({ clear: true });
+    await publish(true);
   }
 
   function unfollow() {
@@ -99,12 +99,13 @@ export function createShell(app) {
   /* ---------- the desk, and Ask ---------- */
 
   const published = new Map();
-  async function publish({ clear = false } = {}) {
+  // Two at once could send an older summary after a newer one.
+  const publish = inTurn(async (clear) => {
     if (!clear && (isDemo() || (service && service.state.phase !== 'ready') || (saved && !saved.state.loaded))) return;
     // A failed refresh leaves the last summary in place. It carries its own
     // time and expiry, so it goes stale by itself and does not lie meanwhile.
     const empty = clear || needsReview();
-    const send = async (key, value, run) => {
+    const put = async (key, value, run) => {
       const next = JSON.stringify(value);
       if (published.get(key) === next || (empty && !published.has(key))) return;
       published.set(key, next);
@@ -113,13 +114,13 @@ export function createShell(app) {
     };
     if (app.desk && granted('widgets')) {
       const summaries = empty ? Object.fromEntries([...published.keys()].filter((key) => key !== '#facts').map((key) => [key, {}])) : app.desk(shell);
-      for (const [id, summary] of Object.entries(summaries)) await send(id, summary, () => vela.widgets.publish(id, summary));
+      for (const [id, summary] of Object.entries(summaries)) await put(id, summary, () => vela.widgets.publish(id, summary));
     }
     if (app.facts && granted('facts')) {
       const facts = empty ? [] : app.facts(shell);
-      await send('#facts', facts, () => vela.facts.publish(facts));
+      await put('#facts', facts, () => vela.facts.publish(facts));
     }
-  }
+  });
 
   /* ---------- what is shown ---------- */
 
