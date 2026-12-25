@@ -1,0 +1,60 @@
+// What only a real page can show about the shared controls.
+//
+//   VELA_ROOT=../vela node tests/browser/ui.e2e.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const { chromium } = createRequire(path.resolve(process.env.VELA_ROOT || path.join(root, '../vela'), 'web/package.json'))('playwright');
+const server = http.createServer(async (request, response) => {
+  const name = path.basename(new URL(request.url, 'http://x').pathname);
+  if (!name) return response.setHeader('content-type', 'text/html').end('<!doctype html><link rel="stylesheet" href="vela-app.css"><link rel="stylesheet" href="vela-shell.css"><main id="root"></main>');
+  const body = await fs.readFile(path.join(root, 'kit', name)).catch(() => null);
+  response.writeHead(body ? 200 : 404, { 'content-type': name.endsWith('.css') ? 'text/css' : 'text/javascript' }).end(body);
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const browser = await chromium.launch({ channel: process.env.VELA_BROWSER_CHANNEL || 'chrome' });
+try {
+  const page = await browser.newPage({ viewport: { width: 260, height: 600 } });
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  const draw = (parts) => page.evaluate(async (parts) => {
+    const { h, mount } = await import('./vela-ui.js');
+    const PARTS = {
+      note: () => h('div', { key: 'note' }, 'Not saved'),
+      plain: () => h('p', {}, 'Without a key'),
+      list: () => h('ul', { key: 'list' }, h('li', {}, 'One')),
+      form: () => h('section', { key: 'form' }, h('input', { 'aria-label': 'New item', value: '' })),
+    };
+    mount(document.getElementById('root'), parts.map((part) => PARTS[part]()));
+    return [...document.getElementById('root').children].map((child) => child.dataset.key ?? 'plain');
+  }, parts);
+
+  // Somebody types while a note above the field comes and goes.
+  assert.deepEqual(await draw(['note', 'list', 'form']), ['note', 'list', 'form']);
+  const field = page.getByLabel('New item');
+  await field.pressSequentially('half a wo');
+  const typing = async (parts) => {
+    assert.deepEqual(await draw(parts), parts);
+    assert.deepEqual([await field.inputValue(), await field.evaluate((element) => element === document.activeElement)], ['half a wo', true], parts.join(' '));
+  };
+  await typing(['list', 'form']);
+  await typing(['note', 'list', 'form']);
+  await typing(['plain', 'form', 'list']);
+  await typing(['form', 'list']);
+  await typing(['list', 'plain', 'form', 'note']);
+  await field.pressSequentially('rd');
+  assert.equal(await field.inputValue(), 'half a word');
+
+  // A message uses the width of a phone.
+  await page.evaluate(async () => (await import('./vela-ui.js')).toast('Milk was taken off the list', () => {}));
+  const { width, height } = await page.locator('.vela-toast').boundingBox();
+  assert.ok(width > 200 && width <= 228 && height < 70, `the message is ${width} by ${height}`);
+  console.log('PASS: typing survives a changing page, and messages fit a phone');
+} finally {
+  await browser.close();
+  server.close();
+}

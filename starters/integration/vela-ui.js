@@ -63,8 +63,15 @@ const same = (a, b) =>
 function reconcile(parent, wanted) {
   const keyed = new Map();
   for (const node of parent.childNodes) if (node.dataset?.key) keyed.set(node.dataset.key, node);
+  const kept = new Set(wanted.map((node) => node.dataset?.key));
   let cursor = parent.firstChild;
   for (const node of wanted) {
+    // What goes away goes first, so that what stays does not have to move.
+    while (cursor?.dataset?.key && !kept.has(cursor.dataset.key)) {
+      const gone = cursor;
+      cursor = cursor.nextSibling;
+      gone.remove();
+    }
     const key = node.dataset?.key;
     let match = key ? keyed.get(key) : cursor && !cursor.dataset?.key ? cursor : null;
     if (match && !same(match, node)) match = null;
@@ -73,13 +80,29 @@ function reconcile(parent, wanted) {
       continue;
     }
     if (match === cursor) cursor = cursor.nextSibling;
-    else parent.insertBefore(match, cursor);
+    else bring(parent, match, cursor);
     update(match, node);
   }
   while (cursor) {
     const next = cursor.nextSibling;
     cursor.remove();
     cursor = next;
+  }
+}
+
+// Put `node` in front of `before`. A field that is moved loses its focus and the
+// text somebody is typing, so whatever holds the focus stays where it is and its
+// neighbours go behind it. The order afterwards is the same.
+function bring(parent, node, before) {
+  if (!before || !node.contains(document.activeElement) || !(before.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+    parent.insertBefore(node, before);
+    return;
+  }
+  const after = node.nextSibling;
+  for (let next = before; next !== node; ) {
+    const moved = next;
+    next = next.nextSibling;
+    parent.insertBefore(moved, after);
   }
 }
 

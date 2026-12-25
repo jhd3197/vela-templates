@@ -127,7 +127,8 @@ export async function bench(run) {
     assert.deepEqual([...outside].filter((origin) => !/fonts\.(googleapis|gstatic)\.com/.test(origin)), [], 'the app contacted somewhere else');
     console.log(`PASS: ${name} ${version} from its ZIP. Screenshots in ${shots}`);
   } catch (error) {
-    await browser.contexts()[0]?.pages()[0]?.screenshot({ path: path.join(shots, 'failure.png') }).catch(() => {});
+    const open = browser.contexts().flatMap((context) => context.pages());
+    for (const [index, page] of open.entries()) await page.screenshot({ path: path.join(shots, index ? `failure-${index + 1}.png` : 'failure.png') }).catch(() => {});
     console.error(error);
     process.exitCode = 1;
   } finally {

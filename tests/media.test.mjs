@@ -10,7 +10,8 @@ function bench(answer = (item, n) => ({ url: `ticket-${n}`, expiresIn: 600 })) {
   const asked = [];
   const world = { asked, drawn: 0, wait: (ms) => (at += ms) };
   const vela = { media: { open: async (items) => (asked.push(items), { items: items.map((item) => answer(item, ++count)) }) } };
-  world.pictures = createPictures({ vela, changed: () => (world.drawn += 1), now: () => at });
+  world.vela = vela;
+  world.pictures = createPictures({ vela, changed: () => (world.drawn += 1), now: () => at, later: () => {} });
   return world;
 }
 
@@ -24,18 +25,41 @@ test('pictures wanted together are asked for together, once', async () => {
   assert.equal(world.asked.length, 2);
 });
 
-test('one that fails at once is not asked for again right away', async () => {
+test('one that fails at once is tried once more, then left alone for a while', async () => {
   const world = bench();
-  world.pictures.url('thumb', { id: 'a' });
-  await settle();
+  const want = async () => {
+    const url = world.pictures.url('thumb', { id: 'a' });
+    await settle();
+    return url;
+  };
+  await want();
   world.pictures.lost('thumb', { id: 'a' }, 'ticket-1');
-  assert.equal(world.pictures.url('thumb', { id: 'a' }), null);
-  await settle();
+  assert.equal(await want(), null);
   assert.equal(world.asked.length, 1);
-  world.wait(301_000);
+  world.wait(3_100);
+  await want();
+  assert.equal(world.asked.length, 2);
+  world.pictures.lost('thumb', { id: 'a' }, 'ticket-2');
+  world.wait(60_000);
+  await want();
+  assert.equal(world.asked.length, 2);
+  world.wait(241_000);
+  await want();
+  assert.equal(world.asked.length, 3);
+});
+
+test('a refused group is asked for again after a moment', async () => {
+  const world = bench();
+  let busy = true;
+  world.vela.media.open = ((open) => async (items) => { if (busy) throw new Error('Too many at once'); return open(items); })(world.vela.media.open);
   world.pictures.url('thumb', { id: 'a' });
   await settle();
-  assert.equal(world.asked.length, 2);
+  assert.equal(world.pictures.missing('thumb', { id: 'a' }), true);
+  busy = false;
+  world.wait(3_100);
+  world.pictures.url('thumb', { id: 'a' });
+  await settle();
+  assert.equal(world.pictures.url('thumb', { id: 'a' }), 'ticket-1');
 });
 
 test('one on screen keeps its address, and gets another when that ended', async () => {

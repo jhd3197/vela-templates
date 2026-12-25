@@ -6,17 +6,28 @@ import { h, icon } from './vela-ui.js';
 
 const GROUP = 50;
 const AGED_MS = 60_000;
+const SOON_MS = 3_000;
 
 /**
  * changed  a picture became known or was lost, so draw again
  * standIn  (id, params) => address, or false for one without a picture. Used
  *          instead of asking Vela, for a demo that draws its own. Null asks.
  */
-export function createPictures({ vela, changed = () => {}, standIn = () => null, now = () => Date.now() }) {
+export function createPictures({ vela, changed = () => {}, standIn = () => null, now = () => Date.now(), later = setTimeout }) {
   const known = new Map(); // key -> { url, at, until, shown } or { missing, until }
   const wanted = new Map();
+  const failed = new Set(); // failed once: the next time is believed for longer
   let asking = false;
   let round = 0;
+
+  // A busy moment is not a missing picture, so the first failure is tried again.
+  function without(keys, ms) {
+    const again = keys.filter((key) => !failed.has(key));
+    for (const key of keys) known.set(key, { missing: true, until: now() + (failed.has(key) ? ms : SOON_MS) });
+    again.forEach((key) => failed.add(key));
+    const mine = round;
+    if (again.length) later(() => mine === round && changed(), SOON_MS);
+  }
 
   async function ask() {
     if (asking || !wanted.size) return;
@@ -29,7 +40,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
       if (mine === round) group.forEach(([key], index) => known.set(key, { url: items[index].url, at: now(), until: now() + (items[index].expiresIn - 30) * 1000 }));
     } catch {
       // Not connected, not allowed, or too many at once. The symbol stays.
-      if (mine === round) group.forEach(([key]) => known.set(key, { missing: true, until: now() + 60_000 }));
+      if (mine === round) without(group.map(([key]) => key), 60_000);
     }
     if (mine !== round) return;
     asking = false;
@@ -44,7 +55,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
     const found = same(key, src);
     if (!found) return;
     if (found.shown || now() - found.at > AGED_MS) known.delete(key);
-    else known.set(key, { missing: true, until: now() + 300_000 });
+    else without([key], 300_000);
     changed();
   }
 
@@ -70,6 +81,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
     shown(id, params, src) {
       const found = same(JSON.stringify([id, params]), src);
       if (found) found.shown = true;
+      failed.delete(JSON.stringify([id, params]));
     },
     lost: (id, params, src) => lost(JSON.stringify([id, params]), src),
     // A picture, or `glyph` while there is none. `label` is for people who
@@ -85,6 +97,7 @@ export function createPictures({ vela, changed = () => {}, standIn = () => null,
       asking = false;
       known.clear();
       wanted.clear();
+      failed.clear();
     },
   };
 }

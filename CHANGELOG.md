@@ -21,7 +21,9 @@
   open item keeps its height when the panel is long. An app that reads its
   service seldom still notices within half a minute that it was disconnected or
   that another service was connected. An app can explain an answer that was not
-  a good one in its own words.
+  a good one in its own words. A field keeps its focus and half-typed text while
+  notes above it come and go, a slow read never brings back an older document,
+  and a picture that fails once is asked for again.
 - **`repository/`**: what the generator puts around an app: tests with a pretend
   service and a disposable Vela, checks and release workflows, a ZIP builder
   whose bytes do not depend on the computer, and a listing draft.

@@ -146,3 +146,32 @@ test('a change made right after the demo ends is not lost to the older save', as
   assert.deepEqual(store.value.items, ['one', 'two']);
   assert.equal(document.state.dirty, false);
 });
+
+test('a slow read does not bring back an older document', async () => {
+  const store = server();
+  const a = await open(store);
+  let release;
+  const { read } = a.vela.storage;
+  a.vela.storage.read = async () => {
+    const answer = await read();
+    await new Promise((resolve) => (release = resolve));
+    return answer;
+  };
+  const looking = a.document.sync();
+  await new Promise((resolve) => setImmediate(resolve));
+  await a.document.change(add('new'));
+  release();
+  await looking;
+  assert.deepEqual(a.document.value.items, ['new']);
+  await a.document.change(add('newer'));
+  assert.deepEqual(store.value.items, ['new', 'newer']);
+});
+
+test('an edit is on its way as soon as it is shown', async () => {
+  const { document } = await open(server());
+  const seen = [];
+  document.subscribe(({ dirty, saving }) => seen.push(`${dirty ? 'dirty' : 'saved'}${saving ? ' saving' : ''}`));
+  await document.change(add('one'));
+  assert.ok(!seen.includes('dirty'), seen.join(', '));
+  assert.equal(seen.at(-1), 'saved');
+});

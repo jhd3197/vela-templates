@@ -12,6 +12,7 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
   let conflict = null; // { value, revision } of the newer document
   let error = null;
   let writing = null;
+  let busy = false; // true from the moment a save starts, before `writing` is set
   let loaded = false;
   let detached = false; // a demo: change the screen, save nothing
   let line = 0; // counts demos started and ended: a save belongs to the one it began in
@@ -19,20 +20,21 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
 
   const applied = (base) =>
     pending.reduce((draft, edit) => edit(draft) ?? draft, structuredClone(base));
-  const state = () => ({ value: applied(saved), revision, loaded, saving: Boolean(writing), dirty: pending.length > 0, conflict, error, detached });
+  const state = () => ({ value: applied(saved), revision, loaded, saving: busy, dirty: pending.length > 0, conflict, error, detached });
   const publish = () => listeners.forEach((listener) => listener(state()));
   const report = () => vela.setUnsavedChanges(!detached && pending.length > 0).catch(() => {});
 
-  async function read() {
-    const answer = await vela.storage.read();
+  function take(answer) {
     saved = normalise(answer.value ?? structuredClone(initial));
     revision = answer.revision;
     loaded = true;
   }
+  const read = async () => take(await vela.storage.read());
 
   async function flush() {
     if (detached || conflict || !pending.length) return;
     if (writing) return writing;
+    busy = true;
     writing = (async () => {
       while (pending.length && !conflict && !detached) {
         const batch = pending.length;
@@ -62,6 +64,7 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
       }
     })().finally(() => {
       writing = null;
+      busy = false;
       report();
       publish();
     });
@@ -96,17 +99,24 @@ export function createDocument({ vela, initial, normalise = (value) => value }) 
     async sync() {
       if (detached || pending.length || writing || conflict) return;
       const before = revision;
-      await read();
-      if (revision !== before) publish();
+      const answer = await vela.storage.read();
+      // A save that began or ended meanwhile knows better than a slow read.
+      if (detached || pending.length || writing || conflict || revision !== before || answer.revision === before) return;
+      take(answer);
+      publish();
     },
     // `edit` receives a copy and changes it, or returns a new one. It runs again if the document it
     // was made against moves, so it must say what to do, not what to end with.
     change(edit) {
       pending.push(edit);
-      publish();
-      if (detached) return Promise.resolve();
+      if (detached) {
+        publish();
+        return Promise.resolve();
+      }
       report();
-      return flush();
+      const saving = flush();
+      publish();
+      return saving;
     },
     retry: () => {
       error = null;

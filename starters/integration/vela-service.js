@@ -47,6 +47,8 @@ export function errorFromVela(error, name) {
     return new ServiceError('too-large', `${name} sent more than Vela accepts in one answer.`, status);
   if (status === 502) return new ServiceError('offline', `Vela could not reach ${name}.`, status);
   // The dashboard page could not reach the Vela server at all.
+  if (status === 503 && /vela did not answer/i.test(detail)) return new ServiceError('offline', detail, status);
+  // The same from Vela 0.3 and earlier, in the words of the browser.
   if (/failed to fetch|networkerror|load failed/i.test(detail))
     return new ServiceError('offline', 'Vela did not answer. Check that its server is running.', status);
   return new ServiceError('refused', detail || `Vela refused this request to ${name}.`, status);
