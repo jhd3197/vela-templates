@@ -4,3 +4,5 @@
 *.tgz binary
 manifest-v2.schema.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 vela.js -text
+third-party/*.txt -text
+**/vendor/** -text

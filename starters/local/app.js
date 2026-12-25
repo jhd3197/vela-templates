@@ -1,4 +1,7 @@
 import list from './fields.js';
+import notices from './notices.js';
+import { about } from './vela-about.js';
+import { fileName, saveFile } from './vela-files.js';
 import { createShell } from './vela-shell.js';
 import { ago, button, entry, h, icon, iconButton, search, select, toast } from './vela-ui.js';
 import { edits, find, initial, isDone, MAX_ITEMS, nameOf, newId, normalise, toCsv, today } from './model.js';
@@ -99,13 +102,14 @@ function one(id) {
 
 function options() {
   const all = shell.value.items;
-  const save = (name, content) => window.Vela.files.save({ name, content }).then(() => toast('Saved to this device.'), (error) => toast(error.message));
+  const save = (ending, content) => saveFile(fileName(list.many, ending), content);
   return [
     h('section', { class: 'panel' }, h('h2', {}, 'Your copy'),
       shell.granted('files')
-        ? [h('p', {}, `Save all ${all.length} ${list.many.toLowerCase()} to this device.`), h('div', { class: 'note-actions' }, button('Spreadsheet (CSV)', () => save('list.csv', toCsv(list, all)), { glyph: 'download' }), button('Everything (JSON)', () => save('list.json', JSON.stringify(shell.value, null, 2)), { glyph: 'download' }))]
+        ? [h('p', {}, `Save all ${all.length} ${list.many.toLowerCase()} to this device.`), h('div', { class: 'note-actions' }, button('Spreadsheet (CSV)', () => save('csv', toCsv(list, all)), { glyph: 'download' }), button('Everything (JSON)', () => save('json', JSON.stringify(shell.value, null, 2)), { glyph: 'download' }))]
         : h('p', { class: 'dim' }, 'This app was installed without permission to save files. Your list is still in Vela’s backups.')),
     h('section', { class: 'panel' }, h('h2', {}, 'What is kept'), h('p', {}, 'Vela keeps this list on your server and shows it on every device that uses it. Nothing is sent anywhere else.')),
+    about(notices),
   ];
 }
 

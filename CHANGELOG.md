@@ -4,6 +4,16 @@
 
 ### Added
 
+- **Credit the projects an app is made of.** A repository lists them once in
+  `third-party/`, with their license files. `tools/notices.mjs` writes
+  `THIRD-PARTY.txt` for the package and the About section inside the app, and the
+  release check fails when they differ.
+- `vela-files.js` saves and opens files with a size limit that is checked before
+  reading, and shows text to copy for kinds of files Vela cannot save.
+- The browser test bench can take an app through an update, a restart, a rollback
+  and a new installation, open it in a Vela that grants nothing optional, and
+  read the file a button saves.
+
 - **`starters/local`**: a list that lives in Vela. One file, `fields.js`, says
   what is kept about each thing; the screens, form, search, order and CSV copy
   follow from it. Two devices can change the list at once without losing a

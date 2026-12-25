@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { readZip, writeZip } from '../scripts/app-check/zip.mjs';
 import { appFolder, appRoot, loadPlaywright, startVela } from './vela-harness.mjs';
 
 export const SHAPES = [
@@ -14,6 +16,15 @@ export const SHAPES = [
   ['landscape', 740, 360, 'dark'],
 ];
 
+/** The same package with another manifest, for tests only. */
+export async function repack(from, to, edit) {
+  const files = readZip(await fs.readFile(from)).map((file) => (file.name === 'app.json' ? { ...file, data: Buffer.from(JSON.stringify(edit(JSON.parse(file.data)), null, 2)) } : file));
+  await fs.mkdir(path.dirname(to), { recursive: true });
+  await fs.writeFile(to, writeZip(files));
+  return to;
+}
+const later = (version) => version.replace(/\d+$/, (last) => Number(last) + 1);
+
 export async function bench(run) {
   const manifest = JSON.parse(await fs.readFile(path.join(appFolder, 'app.json'), 'utf8'));
   const { id, name, version } = manifest;
@@ -22,6 +33,7 @@ export async function bench(run) {
   await fs.mkdir(shots, { recursive: true });
   const errors = [];
   const outside = new Set();
+  const allowed = new Set();
   const stops = [];
   const vela = await startVela();
   const browser = await loadPlaywright().chromium.launch({ channel: process.env.VELA_BROWSER_CHANNEL || 'chrome' });
@@ -40,7 +52,7 @@ export async function bench(run) {
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('request', (request) => {
         const url = new URL(request.url());
-        if (/^https?:$/.test(url.protocol) && url.origin !== vela.base) outside.add(url.origin);
+        if (/^https?:$/.test(url.protocol) && url.origin !== vela.base && !allowed.has(url.origin)) outside.add(url.origin);
       });
       await page.addInitScript(() => {
         // Only the dashboard has storage. The app's sandbox has none.
@@ -102,6 +114,77 @@ export async function bench(run) {
       service.faults = {};
       await app.getByRole('button', { name: 'Try now' }).click();
       await app.getByText('What you see is from').waitFor({ state: 'detached' });
+    },
+
+    // The life of an installed app: an update to a next version, a restart, the
+    // way back, removal and a new installation. `look` has to find what the test
+    // saved, in the app it is given. A removed app keeps its data in Vela, but
+    // not its connection, so an app that reads a service connects again in `after`.
+    checkLifecycle: async (page, look, { after = async () => {} } = {}) => {
+      const next = later(version);
+      const update = await repack(archive, path.join(shots, `../test-builds/${id}-${next}.zip`), (old) => ({ ...old, version: next }));
+      const installed = async () => (await vela.api(`/api/apps/${id}`)).version;
+      const check = async () => look(await t.open(page), page);
+      await t.installByHand(page, update);
+      assert.equal(await installed(), next);
+      await check();
+      await vela.restart();
+      await check();
+      t.step(`updated to ${next}, restarted, and everything is still there`);
+
+      await page.goto(`${vela.base}/library?tab=installed`);
+      await page.locator('.group-row').filter({ hasText: name }).first().click();
+      await page.getByRole('button', { name: `Review rollback to ${version}`, exact: true }).click();
+      const back = page.getByRole('dialog', { name: 'Review rollback', exact: true });
+      await back.getByRole('checkbox').check();
+      await back.getByRole('button', { name: 'Restore release' }).click();
+      await back.waitFor({ state: 'hidden' });
+      assert.equal(await installed(), version);
+      await check();
+      t.step(`went back to ${version} with the same data`);
+
+      await vela.api(`/api/apps/${id}`, { method: 'DELETE' });
+      assert.equal((await vela.api('/api/apps?installed=true')).apps.some((app) => app.id === id), false);
+      await vela.install(archive);
+      await after();
+      await check();
+      t.step('removed, installed again, and the saved data came back');
+    },
+
+    // A second Vela that grants nothing optional, as an older one would.
+    withoutOptional: async (look) => {
+      const bare = await repack(archive, path.join(shots, `../test-builds/${id}-bare.zip`), ({ widgets, topbar, ...old }) => ({ ...old, capabilities: { required: old.capabilities.required || [] } }));
+      const other = await startVela();
+      stops.push(other);
+      await other.install(bare);
+      const page = await t.client({ width: 1100, height: 800 });
+      allowed.add(other.base);
+      await page.goto(`${other.base}/app/${id}`);
+      await look(page.frameLocator('iframe[title]').first(), page, other);
+      t.step('works without the optional permissions, and says what is missing');
+    },
+
+    // What a button hands to the device: { name, bytes, text }.
+    saved: async (page, press) => {
+      const waiting = page.waitForEvent('download');
+      await press();
+      const download = await waiting;
+      const file = path.join(shots, `../saved/${download.suggestedFilename()}`);
+      await download.saveAs(file);
+      const bytes = await fs.readFile(file);
+      return { name: download.suggestedFilename(), bytes, text: bytes.toString('utf8'), file };
+    },
+
+    // Every part the package contains is named under About, with its license.
+    checkAbout: async (app) => {
+      const { default: notices } = await import(pathToFileURL(path.join(appFolder, 'notices.js')).href);
+      for (const { name: part, text } of notices.parts) {
+        const entry = app.locator('.about-part', { has: app.locator('summary', { hasText: part }) }).first();
+        await entry.locator('summary').click();
+        if (text) assert.equal((await entry.locator('.about-license').innerText()).replace(/\s+/g, ' ').trim(), text.replace(/\s+/g, ' ').trim(), part);
+        await entry.locator('summary').click();
+      }
+      t.step(`About names ${notices.parts.length} projects with their licenses`);
     },
 
     // Narrow, wide and low windows in both appearances, without scrolling

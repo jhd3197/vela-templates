@@ -21,6 +21,8 @@ Home Assistant that start an automation in Vela.
 | `vela-service.js` | Reads the connected service: one refresh at a time, waits longer after a failure, never retries a refused key |
 | `vela-document.js` | Saves one document, and keeps both changes when two devices save at once |
 | `vela-media.js` | Pictures from the connected service. Copy it when an app shows some |
+| `vela-files.js` | Saves and opens files, and shows text to copy when Vela cannot save its kind |
+| `vela-about.js` | The About section: which projects an app is made of, with their licenses |
 | `vela-ui.js`, `vela-icons.js`, `vela-app.css`, `vela-shell.css` | Controls, symbols and layout |
 
 Change them in `kit/` and run `python scripts/sync-kit.py`. `repository/` is what

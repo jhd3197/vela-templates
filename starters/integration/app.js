@@ -2,6 +2,8 @@ import source from './source.js';
 import { NAME, ownPage, page, probe, read } from './adapter.js';
 import { demo } from './demo.js';
 import { edits, initial, normalise } from './preferences.js';
+import notices from './notices.js';
+import { about } from './vela-about.js';
 import { createShell } from './vela-shell.js';
 import { ago, button, clockTime, dateTime, h, icon, iconButton, search, toast } from './vela-ui.js';
 
@@ -91,6 +93,7 @@ function options({ value, demo: isDemo, service }) {
         ? h('p', { class: 'dim' }, 'This app was installed without permission to show summaries on the desk.')
         : h('label', { class: 'choice' }, h('input', { type: 'checkbox', checked: value.desk, disabled: isDemo, onChange: (event) => shell.save(edits.desk(event.target.checked)) }), h('span', {}, h('strong', {}, 'Show the readings on the desk'), h('span', { class: 'dim' }, 'Anyone who can see the desk can see them. They update while this app is open.')))),
     h('section', { class: 'panel' }, h('h2', {}, 'What is kept'), h('p', {}, `Vela saves your favorites and these options. What ${NAME} answers is not saved${source.secret ? `, and your ${source.secret} stays with Vela and never reaches this app` : ''}.`)),
+    about(notices),
   ];
 }
 

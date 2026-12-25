@@ -48,6 +48,9 @@ def main():
     config = automation.settings()
     # The reviewed contract this repository was tested against, unchanged.
     subprocess.run([sys.executable, str(ROOT / 'scripts/sync-contract.py'), '--check'], check=True)
+    # What the package says it is made of matches what is recorded.
+    if (ROOT / 'tools/notices.mjs').is_file():
+        subprocess.run(['node', str(ROOT / 'tools/notices.mjs'), '--check'], check=True)
     automation.validate_assets(ROOT / 'dist', automation.current_version())
     archive = ROOT / 'dist' / automation.asset_names(automation.current_version())[0]
     with tempfile.TemporaryDirectory(prefix='vela-component-check-') as temporary:
