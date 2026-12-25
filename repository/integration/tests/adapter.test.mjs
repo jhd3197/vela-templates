@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { at, item, ownPage, page, plain, read, values } from '../__ID__/adapter.js';
-import { answers, demo } from '../__ID__/demo.js';
+import { demo } from '../__ID__/demo.js';
+import { answers } from '../__ID__/sample.js';
 import source from '../__ID__/source.js';
 
 const sample = answers(Date.UTC(2026, 0, 2));

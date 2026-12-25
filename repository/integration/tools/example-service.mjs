@@ -3,7 +3,7 @@
 //
 //   node tools/example-service.mjs [port] [key]
 import { pathToFileURL } from 'node:url';
-import { answers } from '../__ID__/demo.js';
+import { answers } from '../__ID__/sample.js';
 import { createMockService } from './mock-service.mjs';
 
 const PAGE = 2;

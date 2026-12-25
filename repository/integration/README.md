@@ -37,7 +37,7 @@ Removing the app changes nothing in the service.
 | --- | --- |
 | [`__ID__/source.js`](__ID__/source.js) | The service: its name, addresses and which answers to show |
 | [`__ID__/adapter.js`](__ID__/adapter.js) | How answers are read. Change it when `source.js` is not enough |
-| [`__ID__/demo.js`](__ID__/demo.js) | Made-up answers, also used by the pretend service in tests |
+| [`__ID__/sample.js`](__ID__/sample.js) | Made-up answers, also used by the pretend service in tests |
 | [`__ID__/app.json`](__ID__/app.json) | What the app asks for. `connection.allow` lists every request it may make |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the checks. [MIT license](LICENSE).
