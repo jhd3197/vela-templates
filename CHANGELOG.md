@@ -12,7 +12,7 @@
   when one would undo the other. A service that refuses to show something is no
   longer answered with advice to replace the key.
 - `vela-files.js` saves and opens files with a size limit that is checked before
-  reading, and shows text to copy for kinds of files Vela cannot save.
+  reading, makes a PNG at once so the click that asked for it still counts, and shows text to copy for kinds of files Vela cannot save.
 - A list app can work out text from one entry, to copy or save, with `result` in
   `fields.js`. An app that reads a service can ask for the next part by counting
   items or pages, and name its own text and time. The tests, the pretend service

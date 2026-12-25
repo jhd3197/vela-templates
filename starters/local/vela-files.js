@@ -26,10 +26,20 @@ export async function saveFile(name, content) {
   }
 }
 
-/** The bytes of a canvas as PNG. */
-export const pngOf = (canvas) =>
-  new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? blob.arrayBuffer().then(resolve, reject) : reject(new Error('The picture is too large for this browser.'))), 'image/png'));
+/**
+ * The bytes of a canvas as PNG, at once. `toBlob` waits until the browser is
+ * idle, which can be seconds, and Vela saves a file only within about five
+ * seconds of the click that asked for it.
+ */
+export async function pngOf(canvas) {
+  const [, text] = canvas.toDataURL('image/png').split('image/png;base64,');
+  if (!text) throw new Error('The picture is too large for this browser.');
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text).buffer;
+  const plain = atob(text);
+  const bytes = new Uint8Array(plain.length);
+  for (let index = 0; index < bytes.length; index++) bytes[index] = plain.charCodeAt(index);
+  return bytes.buffer;
+}
 
 export async function savePng(name, canvas) {
   try {
@@ -55,7 +65,11 @@ export function openFile({ label, accept, maxBytes, onFile, glyph = 'folder', ki
     const [file] = event.target.files;
     event.target.value = '';
     if (!file) return;
-    if (file.size > maxBytes) return toast(`${file.name} is ${sizeOf(file.size)}. The most this app opens is ${sizeOf(maxBytes)}.`);
+    if (file.size > maxBytes) {
+      // Two sizes that round to the same words are told in bytes.
+      const words = sizeOf(file.size) === sizeOf(maxBytes) ? (bytes) => `${bytes.toLocaleString()} bytes` : sizeOf;
+      return toast(`${file.name} is ${words(file.size)}. The most this app opens is ${words(maxBytes)}.`);
+    }
     try {
       await onFile(file);
     } catch (error) {

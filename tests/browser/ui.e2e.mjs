@@ -67,6 +67,20 @@ try {
   assert.ok((await page.getByText('Not saved').boundingBox()).y < 60, 'the warning scrolled away');
   await page.evaluate(() => { const root = document.getElementById('root'); root.className = ''; root.style.cssText = ''; });
 
+  // A picture is ready at once, whether the browser can hand over bytes itself or not.
+  for (const native of [true, false]) {
+    const png = await page.evaluate(async (native) => {
+      if (!native) delete Uint8Array.fromBase64;
+      const canvas = Object.assign(document.createElement('canvas'), { width: 3, height: 2 });
+      canvas.getContext('2d').fillRect(0, 0, 3, 2);
+      canvas.toBlob = () => { throw new Error('waits for an idle page'); };
+      const { pngOf } = await import('./vela-files.js');
+      return [...new Uint8Array(await pngOf(canvas)).slice(0, 24)];
+    }, native);
+    assert.deepEqual(png.slice(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.deepEqual([png[19], png[23]], [3, 2]);
+  }
+
   // A message uses the width of a phone.
   await page.evaluate(async () => (await import('./vela-ui.js')).toast('Milk was taken off the list', () => {}));
   const { width, height } = await page.locator('.vela-toast').boundingBox();
