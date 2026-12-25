@@ -113,6 +113,7 @@ export function permissions(manifest) {
     for (const read of link.live?.reads || []) add(`live:${read}`, `Follow ${read} from that service`);
   }
   for (const request of manifest.actionRequests || []) add(`request:${request.app}/${request.action}`, `Ask to run ${request.action} in ${request.app}`);
+  for (const request of manifest.commandRequests || []) add(`change:${request.app}/${request.command}`, `Ask for "${request.command}" changes through ${request.app}`);
   for (const action of manifest.actions || []) add(`action:${action.id}`, `Offer "${action.title}" to other apps`);
   if (manifest.runtime?.process) add('native', 'Run a program with your computer account');
   return asked;
@@ -133,9 +134,11 @@ function checkManifest(manifest, report) {
   };
   need(manifest.actions?.length || manifest.actionRequests?.length, '/actions', 'actions');
   need(manifest.actions?.length, '/actions', 'storage');
+  need(manifest.commandRequests, '/commandRequests', 'commands');
   need(manifest.widgets, '/widgets', 'widgets');
   need(manifest.topbar, '/topbar', 'topbar');
   need(manifest.connection, '/connection', 'connections');
+  if (manifest.commandRequests?.some((request) => request.app === manifest.id)) at('/commandRequests', 'own-command', 'another app', manifest.id, 'An app runs its own connection.commands without asking itself.');
   if (granted.has('storage') && !manifest.data) at('/data', 'missing-data', 'a data schemaVersion', 'missing', 'Declare data.schemaVersion and data.schema.');
   if (manifest.view.surface === 'embedded' && !Object.keys(manifest.runtime).length) at('/runtime', 'missing-runtime', 'an entry page', 'nothing');
   for (const [field, list] of [['/actions', manifest.actions], ['/widgets', manifest.widgets], ['/topbar/menus', manifest.topbar?.menus],
@@ -184,6 +187,7 @@ function checkManifest(manifest, report) {
       const where = `${field}/states/${id}`;
       only(state.request.path, `${where}/request/path`);
       if (state.confirm) only(state.confirm.path, `${where}/confirm/path`);
+      if (state.confirm?.within && typeof state.confirm.equals !== 'number') at(`${where}/confirm/within`, 'not-a-number', 'a number in equals', JSON.stringify(state.confirm.equals));
       const body = Object.values(state.request.body || {});
       if (!holes(state.request.path).includes('target') && !body.includes('$target')) at(`${where}/request`, 'no-target', '{target} in the path or "$target" in the body', 'neither', 'Without it the change would not be limited to what the owner allowed.');
       if (body.some((item) => typeof item === 'string' && item.startsWith('$') && item !== '$target')) at(`${where}/request/body`, 'unknown-value', '"$target" or fixed text', 'another placeholder');
