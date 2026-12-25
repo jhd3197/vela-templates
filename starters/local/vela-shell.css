@@ -49,6 +49,8 @@ h3 { font-size: 14px; font-weight: 600; }
 .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 11px 14px; border: 1px solid var(--vela-border); border-radius: var(--vela-radius-sm); background: var(--vela-card); font-size: 14px; }
 .note p { flex: 1 1 280px; }
 .note-warn { border-color: color-mix(in srgb, var(--vela-danger) 45%, var(--vela-border)); }
+/* A change that was not saved stays in view on a long screen. */
+.screen > .note-warn { position: sticky; top: 8px; z-index: 6; }
 .note-demo { border-style: dashed; border-color: var(--vela-accent); }
 .note-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -76,6 +78,9 @@ h3 { font-size: 14px; font-weight: 600; }
 .rows:empty { display: none; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 6px 12px; }
 .row + .row { border-top: 1px solid var(--vela-border); }
+/* The color of a chosen row stays inside the rounded border of the list. */
+.rows > .row:first-child { border-start-start-radius: calc(var(--vela-radius) - 1px); border-start-end-radius: calc(var(--vela-radius) - 1px); }
+.rows > .row:last-child { border-end-start-radius: calc(var(--vela-radius) - 1px); border-end-end-radius: calc(var(--vela-radius) - 1px); }
 .row-main { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .row-main > .vela-icon { color: var(--vela-dim); }
 .row-text { display: grid; flex: 1; min-width: 0; }

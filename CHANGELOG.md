@@ -16,6 +16,10 @@
   and the listing pictures of a new app follow its own sample.
 - New apps are checked against contract 0.7, where a sign-in can ask for more than
   a password.
+- A license opened under About stays open when the app redraws, a warning about
+  something that was not saved stays in view on a long screen, and the color of a
+  chosen row stays inside its list. Tests that run side by side no longer talk to
+  each other's Vela when they are handed the same port.
 - The browser test bench can take an app through an update, a restart, a rollback
   and a new installation, open it in a Vela that grants nothing optional, and
   read the file a button saves.

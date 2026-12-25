@@ -51,14 +51,18 @@ export async function startVela({ env = {}, keep } = {}) {
   if (!program && !existsSync(path.join(velaRoot, 'web/dist/index.html'))) throw new Error(`Build the dashboard first: npm --prefix ${path.join(velaRoot, 'web')} run build`);
   const temp = keep || (await fs.mkdtemp(path.join(os.tmpdir(), PREFIX)));
   await fs.mkdir(path.join(temp, 'apps'), { recursive: true });
-  const port = await freePort();
+  let port = await freePort();
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('VELA_')));
   let child;
   let output = '';
-  const base = `http://127.0.0.1:${port}`;
+  let base = `http://127.0.0.1:${port}`;
   let token;
 
   const begin = async () => {
+    const before = output.length;
+    // Tests that run side by side can be handed the same port. The one that
+    // answers has to be the Vela started here, not somebody else's.
+    const listening = () => output.slice(before).includes(`running on ${base}`);
     child = spawn(program ? velaRoot : python, [...(program ? [] : ['-m', 'vela']), '--host', '127.0.0.1', '--port', String(port), '--no-open-browser', '--no-tray'], {
       cwd: program ? temp : velaRoot,
       windowsHide: true,
@@ -71,7 +75,7 @@ export async function startVela({ env = {}, keep } = {}) {
     for (const until = Date.now() + 60_000; ; ) {
       if (child.exitCode !== null) throw new Error(`Vela stopped:\n${output}`);
       try {
-        if ((await fetch(`${base}/api/health`)).ok) break;
+        if (listening() && (await fetch(`${base}/api/health`)).ok) break;
       } catch {
         /* not listening yet */
       }
@@ -89,7 +93,17 @@ export async function startVela({ env = {}, keep } = {}) {
       await new Promise((resolve) => child.once('exit', resolve));
     }
   };
-  await begin();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await begin();
+      break;
+    } catch (error) {
+      if (attempt === 3 || !/address already in use|10048|Errno 98|Errno 48/.test(output)) throw error;
+      port = await freePort();
+      base = `http://127.0.0.1:${port}`;
+      output = '';
+    }
+  }
 
   const api = async (route, { method = 'GET', body, file, raw } = {}) => {
     const response = await fetch(base + route, {

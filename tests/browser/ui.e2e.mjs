@@ -27,6 +27,10 @@ try {
       note: () => h('div', { key: 'note' }, 'Not saved'),
       plain: () => h('p', {}, 'Without a key'),
       list: () => h('ul', { key: 'list' }, h('li', {}, 'One')),
+      fold: () => h('details', { key: 'fold' }, h('summary', {}, 'License'), h('p', {}, 'The words')),
+      warn: () => h('div', { class: 'note note-warn', key: 'warn' }, h('p', {}, 'Not saved')),
+      tall: () => h('div', { key: 'tall', style: 'height: 3000px' }),
+      rows: () => h('ul', { class: 'rows', key: 'rows' }, h('li', { class: 'row', 'aria-current': 'true' }, 'Only one')),
       form: () => h('section', { key: 'form' }, h('input', { 'aria-label': 'New item', value: '' })),
     };
     mount(document.getElementById('root'), parts.map((part) => PARTS[part]()));
@@ -49,11 +53,25 @@ try {
   await field.pressSequentially('rd');
   assert.equal(await field.inputValue(), 'half a word');
 
+  // A license somebody opened stays open when the page is drawn again.
+  await draw(['fold', 'form']);
+  await page.getByText('License').click();
+  await draw(['note', 'fold', 'form']);
+  assert.ok(await page.getByText('The words').isVisible(), 'a redraw closed the license');
+
+  // A warning stays in view on a long screen, and a chosen row stays inside its border.
+  await page.evaluate(() => { const root = document.getElementById('root'); root.className = 'screen'; root.style.cssText = 'height: 300px; overflow: auto; display: block'; });
+  await draw(['warn', 'rows', 'tall']);
+  assert.notEqual(await page.locator('.row').evaluate((row) => getComputedStyle(row).borderTopLeftRadius), '0px');
+  await page.locator('#root').evaluate((root) => { root.scrollTop = 2000; });
+  assert.ok((await page.getByText('Not saved').boundingBox()).y < 60, 'the warning scrolled away');
+  await page.evaluate(() => { const root = document.getElementById('root'); root.className = ''; root.style.cssText = ''; });
+
   // A message uses the width of a phone.
   await page.evaluate(async () => (await import('./vela-ui.js')).toast('Milk was taken off the list', () => {}));
   const { width, height } = await page.locator('.vela-toast').boundingBox();
   assert.ok(width > 200 && width <= 228 && height < 70, `the message is ${width} by ${height}`);
-  console.log('PASS: typing survives a changing page, and messages fit a phone');
+  console.log('PASS: typing and open parts survive a changing page, warnings stay in view, and messages fit a phone');
 } finally {
   await browser.close();
   server.close();

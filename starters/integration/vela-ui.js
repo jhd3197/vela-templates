@@ -111,7 +111,9 @@ function update(old, node) {
     if (old.data !== node.data) old.data = node.data;
     return;
   }
-  for (const { name } of [...old.attributes]) if (!node.hasAttribute(name) && !(name === 'open' && old.nodeName === 'DIALOG')) old.removeAttribute(name);
+  // Whether a dialog or a fold is open is up to the person who opened it.
+  const folds = ['DIALOG', 'DETAILS'].includes(old.nodeName);
+  for (const { name } of [...old.attributes]) if (!node.hasAttribute(name) && !(name === 'open' && folds)) old.removeAttribute(name);
   for (const { name, value } of node.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
   for (const type of Object.keys(old[ON] || {})) if (!node[ON]?.[type]) old[ON][type] = null;
   for (const [type, handler] of Object.entries(node[ON] || {})) listen(old, type, handler);
