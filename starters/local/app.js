@@ -1,7 +1,7 @@
 import list from './fields.js';
 import notices from './notices.js';
 import { about } from './vela-about.js';
-import { fileName, saveFile } from './vela-files.js';
+import { copyBox, fileName, saveFile } from './vela-files.js';
 import { createShell } from './vela-shell.js';
 import { ago, button, entry, h, icon, iconButton, search, select, toast } from './vela-ui.js';
 import { edits, find, initial, isDone, MAX_ITEMS, nameOf, newId, normalise, toCsv, today } from './model.js';
@@ -85,6 +85,22 @@ function control(field, item) {
         : h('input', { ...props, type: field.type === 'date' ? 'date' : 'text', inputmode: field.type === 'number' ? 'decimal' : undefined, maxlength: 200 }));
 }
 
+// The text worked out from one thing. It is shown even when a value cannot be
+// used, with the reason instead.
+function result(item) {
+  let text;
+  try {
+    text = list.result.of({ ...item.values });
+  } catch (error) {
+    return h('p', { class: 'vela-note', role: 'status' }, error.message);
+  }
+  if (!text) return null;
+  return [
+    copyBox({ id: 'result', label: list.result.label, text, rows: Math.min(14, text.split('\n').length + 1) }),
+    shell.granted('files') && h('div', { class: 'note-actions' }, button('Save as text', () => saveFile(fileName(nameOf(list, item), 'txt'), text), { glyph: 'download' })),
+  ];
+}
+
 function one(id) {
   const item = shell.value.items.find((entry) => entry.id === id);
   if (!item) return null;
@@ -92,6 +108,7 @@ function one(id) {
     title: nameOf(list, item),
     body: [
       h('div', { class: 'detail-form' }, list.fields.map((field) => control(field, item))),
+      list.result && result(item),
       h('p', { class: 'dim' }, item.at ? `Added ${ago(item.at)}. Changes are saved when you leave a field.` : 'Changes are saved when you leave a field.'),
       h('div', { class: 'detail-actions' }, button(`Remove ${list.one}`, () => remove([item]), { glyph: 'trash' })),
     ],

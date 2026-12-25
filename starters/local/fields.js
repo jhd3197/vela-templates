@@ -5,6 +5,9 @@
 //   options   the values of a choice
 //   unit      shown after a number
 //
+// `result` is text worked out from one thing, shown under its form to copy or
+// save: { label: 'Label', of: (values) => 'text' }. Null when there is none.
+//
 // The first field is the name of a thing and has to be text. Never reuse the
 // id of a field you removed: what people saved under it is still there, and
 // comes back if the field does.
@@ -13,6 +16,7 @@ export default {
   many: 'Tasks',
   // A check field that marks a thing as finished, or null.
   done: 'done',
+  result: null,
   fields: [
     { id: 'name', label: 'Task', type: 'text' },
     { id: 'due', label: 'Due', type: 'date' },

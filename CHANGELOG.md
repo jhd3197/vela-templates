@@ -10,10 +10,13 @@
   release check fails when they differ.
 - `vela-files.js` saves and opens files with a size limit that is checked before
   reading, and shows text to copy for kinds of files Vela cannot save.
+- A list app can work out text from one entry, to copy or save, with `result` in
+  `fields.js`. An app that reads a service can ask for the next part by counting
+  items or pages, and name its own text and time. The tests, the pretend service
+  and the listing pictures of a new app follow its own sample.
 - The browser test bench can take an app through an update, a restart, a rollback
   and a new installation, open it in a Vela that grants nothing optional, and
   read the file a button saves.
-
 - **`starters/local`**: a list that lives in Vela. One file, `fields.js`, says
   what is kept about each thing; the screens, form, search, order and CSV copy
   follow from it. Two devices can change the list at once without losing a

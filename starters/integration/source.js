@@ -19,8 +19,12 @@ export default {
     { id: 'free', label: 'Free space', path: '/api/status', pointer: '/disk/free', unit: 'GB' },
   ],
 
-  // One list, or null. `page` is for services that answer in parts: the query
-  // name that asks for the next part, and where its value is in the answer.
+  // One list, or null. `page` says how the next part is asked for:
+  //   { query: 'cursor', next: '/next' }              the answer names it
+  //   { query: 'offset', first: 0, step: 50 }         by counting items
+  //   { query: 'page', first: 1, step: 1, size: 50 }  by counting pages
+  //   null                                            it all comes at once
+  // `size` is how many items a full part has, and is `step` when left out.
   list: {
     label: 'Items',
     path: '/api/items',
@@ -31,6 +35,8 @@ export default {
     title: '/name',
     text: '/status',
     at: '/updated',
+    // What the text and the time are called when one item is open.
+    labels: { text: 'Status', at: 'Changed' },
     more: [
       { label: 'Owner', pointer: '/owner' },
       { label: 'Size', pointer: '/size', unit: 'MB' },

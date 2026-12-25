@@ -60,8 +60,15 @@ export async function page(request, cursor) {
   const { body } = await request(list.path, { query });
   const raw = at(body, list.items);
   if (!Array.isArray(raw)) throw unexpected();
-  const next = list.page ? plain(at(body, list.page.next)) : null;
-  return { items: raw.map(item).filter(Boolean), next: next && next !== cursor ? String(at(body, list.page.next)) : null };
+  return { items: raw.map(item).filter(Boolean), next: following(list.page, body, raw.length, cursor) };
+}
+
+// What asks for the part after this one, or null at the end.
+function following(paging, body, count, cursor) {
+  if (!paging) return null;
+  if (!paging.next) return count >= (paging.size ?? paging.step) ? String(Number(cursor ?? paging.first) + paging.step) : null;
+  const next = at(body, paging.next);
+  return plain(next) && String(next) !== cursor ? String(next) : null;
 }
 
 // As many parts as were on screen before, so refreshing does not shorten the list.

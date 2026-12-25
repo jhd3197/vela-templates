@@ -5,7 +5,7 @@
 //   node tools/example-service.mjs [port] [key]
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { at } from '../__ID__/adapter.js';
+import { at, item } from '../__ID__/adapter.js';
 import { answers } from '../__ID__/sample.js';
 import source from '../__ID__/source.js';
 import { createMockService } from './mock-service.mjs';
@@ -18,12 +18,25 @@ function put(answer, pointer, value) {
   return { ...answer, [first]: rest.length ? put(answer[first], `/${rest.join('/')}`, value) : value };
 }
 
-// Two items at a time, so reading the next part is tried as well.
+const { list } = source;
+const counted = list?.page && !list.page.next;
+const size = counted ? (list.page.size ?? list.page.step) : PAGE;
+
+// A service that counts sends full parts, so the sample is filled up to a little
+// more than one. Otherwise two items at a time are enough to try the next part.
+function whole(answer) {
+  const items = at(answer, list.items);
+  const more = counted ? Array.from({ length: Math.max(0, size + 2 - items.length) }, (_, index) => put(put(items.at(-1), list.id, 9001 + index), list.title, `Filler ${index + 1}`)) : [];
+  return [...items, ...more];
+}
+
 function part(answer, query) {
-  const { items, page } = source.list;
-  const all = at(answer, items);
-  const from = Number(query.get(page.query) || 0);
-  return put(put(answer, items, all.slice(from, from + PAGE)), page.next, from + PAGE < all.length ? String(from + PAGE) : null);
+  const { page } = list;
+  const all = whole(answer);
+  const asked = Number(query.get(page.query) || (counted ? page.first : 0));
+  const from = counted ? ((asked - page.first) / page.step) * size : asked;
+  const cut = list.items ? put(answer, list.items, all.slice(from, from + size)) : all.slice(from, from + size);
+  return counted ? cut : put(cut, page.next, from + size < all.length ? String(from + size) : null);
 }
 
 export function createExample({ token = 'test-key' } = {}) {
@@ -35,10 +48,11 @@ export function createExample({ token = 'test-key' } = {}) {
     routes: Object.keys(data).map((path) => [
       'GET',
       new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
-      ({ query }) => ({ body: path === source.list?.path && source.list.page ? part(data[path], query) : data[path] }),
+      ({ query }) => ({ body: path === list?.path && list.page ? part(data[path], query) : data[path] }),
     ]),
   });
   service.data = data;
+  service.items = list ? (list.page ? whole(data[list.path]) : at(data[list.path], list.items)).map(item) : [];
   return service;
 }
 export const createService = createExample;

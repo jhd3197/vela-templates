@@ -70,8 +70,8 @@ function one(id) {
     title: entry.title,
     body: [
       h('dl', { class: 'facts' },
-        entry.text && h('div', {}, h('dt', {}, 'Status'), h('dd', {}, entry.text)),
-        entry.at && h('div', {}, h('dt', {}, 'Changed'), h('dd', {}, dateTime(entry.at))),
+        entry.text && h('div', {}, h('dt', {}, source.list.labels?.text || 'Status'), h('dd', {}, entry.text)),
+        entry.at && h('div', {}, h('dt', {}, source.list.labels?.at || 'Changed'), h('dd', {}, dateTime(entry.at))),
         (entry.more || []).map(({ label, value, unit }) => h('div', {}, h('dt', {}, label), h('dd', {}, unit ? `${value} ${unit}` : value)))),
       h('div', { class: 'detail-actions' },
         button(on ? 'Remove from favorites' : 'Add to favorites', () => star(entry), { glyph: on ? 'star-on' : 'star' }),
