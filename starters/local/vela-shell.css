@@ -102,7 +102,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 18px; height: 1
 .detail { grid-area: detail; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--vela-border); background: var(--vela-panel); }
 .detail-head { display: flex; flex: none; align-items: center; gap: 6px; padding: 12px 14px 0; }
 .detail-head h2 { overflow-wrap: anywhere; outline: none; }
-.detail-body { display: grid; align-content: start; gap: 18px; min-height: 0; padding: 14px 18px 24px; overflow-y: auto; }
+.detail-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 18px; min-height: 0; padding: 14px 18px 24px; overflow-y: auto; }
 .facts { display: grid; gap: 10px; }
 .facts dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .detail-form { display: grid; gap: 12px; }
