@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "id": "service-reader",
+  "name": "Example service",
+  "version": "0.1.0",
+  "description": "See readings and a list from a service you already run.",
+  "category": "utilities",
+  "author": "Local developer",
+  "icon": "icon.png",
+  "color": "#7a5ba8",
+  "compatibility": { "bridge": 1 },
+  "runtime": { "static": { "entry": "index.html" } },
+  "view": { "surface": "embedded", "chrome": "compact", "window": { "defaultSize": { "width": 900, "height": 640 } } },
+  "capabilities": { "required": ["connections", "storage"], "optional": ["widgets"] },
+  "data": { "schemaVersion": 1, "quotaBytes": 65536, "schema": "data.schema.json" },
+  "connection": {
+    "provider": "http",
+    "selfHosted": true,
+    "baseUrl": "https://service.example.com",
+    "operations": ["request"],
+    "methods": ["GET"],
+    "allow": ["GET /api/status", "GET /api/items"],
+    "headers": { "Accept": "application/json" },
+    "secret": {
+      "label": "API key",
+      "description": "Created in the service's own settings.",
+      "header": "X-API-Key",
+      "required": true
+    }
+  },
+  "widgets": [{ "id": "summary", "name": "Readings", "layout": "list", "size": "m" }]
+}

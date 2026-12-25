@@ -4,6 +4,21 @@
 
 ### Added
 
+- **`starters/local`**: a list that lives in Vela. One file, `fields.js`, says
+  what is kept about each thing; the screens, form, search, order and CSV copy
+  follow from it. Two devices can change the list at once without losing a
+  change, and removing can be undone.
+- **`starters/integration`**: readings and a list from a service somebody
+  already runs, described in one file, `source.js`. It explains first setup, has
+  a labelled demo, reads long lists in parts, keeps the last answer with its
+  date when the service fails, and asks before it uses old favorites with
+  another account.
+- **`kit/`**: the one source of the files that start with `vela-`: the frame
+  around an app, reading a service, saving, pictures and controls.
+  `scripts/sync-kit.py` copies them and the checks fail when a copy differs.
+- **`repository/`**: what the generator puts around an app: tests with a pretend
+  service and a disposable Vela, checks and release workflows, a ZIP builder
+  whose bytes do not depend on the computer, and a listing draft.
 - Notebook users can preview a local UTF-8 file before appending it to a draft.
   Saving is still explicit. Older SDKs keep the original editor.
 

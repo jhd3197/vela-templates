@@ -1,0 +1,16 @@
+:root {
+  --vela-accent: #2f6fb0;
+  --vela-accent-strong: #235788;
+  --vela-accent-soft: #e2edf7;
+}
+
+[data-vela-theme='dark'] {
+  --vela-accent: #6ca6dd;
+  --vela-accent-strong: #a5cbee;
+  --vela-accent-soft: color-mix(in srgb, #6ca6dd 18%, transparent);
+}
+
+.row > input[type='checkbox'] { margin: 0; }
+@media (pointer: coarse) {
+  .row > input[type='checkbox'] { width: 24px; height: 24px; margin: 10px; }
+}

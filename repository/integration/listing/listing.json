@@ -1,0 +1,27 @@
+{
+  "listing": 1,
+  "id": "__ID__",
+  "name": "__NAME__",
+  "summary": "REPLACE: one sentence that says what a person can do with it.",
+  "kind": "integration",
+  "keywords": [],
+  "requires": "REPLACE: what a person needs first, such as a running service and its version.",
+  "setup": "REPLACE: what to enter after installing, and where to find it.",
+  "firstTask": "REPLACE: one thing a new person can finish in under two minutes.",
+  "data": {
+    "onVela": "Your favorites and options.",
+    "elsewhere": "REPLACE: what stays with the service."
+  },
+  "offline": "The last answer stays on screen with its date until you close the app.",
+  "maintainer": { "name": "__HOLDER__", "url": "https://github.com/__OWNER__" },
+  "source": "https://github.com/__OWNER__/vela-__ID__",
+  "support": "https://github.com/__OWNER__/vela-__ID__/issues",
+  "license": "MIT",
+  "testedWith": [],
+  "whatsNew": null,
+  "rollback": { "to": null, "result": "REPLACE: what you saw after removing and reinstalling it." },
+  "screenshots": [
+    { "file": "desktop.png", "caption": "REPLACE: what the picture shows.", "device": "desktop" },
+    { "file": "phone.png", "caption": "REPLACE: what the picture shows.", "device": "phone" }
+  ]
+}

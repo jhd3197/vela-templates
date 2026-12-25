@@ -128,6 +128,48 @@
           ],
           "default": "compact"
         },
+        "appearance": {
+          "enum": [
+            "light",
+            "dark",
+            "auto"
+          ],
+          "default": "auto"
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resizable": {
+              "type": "boolean",
+              "default": true
+            },
+            "maximizable": {
+              "type": "boolean",
+              "default": true
+            },
+            "defaultSize": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "width",
+                "height"
+              ],
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 20000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 160,
+                  "maximum": 20000
+                }
+              }
+            }
+          }
+        },
         "url": {
           "type": "string",
           "pattern": "^https://[^/\\s]+"
@@ -172,6 +214,22 @@
             "not": {
               "required": [
                 "chrome"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "surface": {
+                "const": "embedded"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "window"
               ]
             }
           }
@@ -299,29 +357,579 @@
       }
     },
     "connection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "provider",
-        "operations"
-      ],
-      "properties": {
-        "provider": {
-          "const": "ollama"
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "operations"
+          ],
+          "properties": {
+            "provider": {
+              "const": "ollama"
+            },
+            "operations": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "models.list",
+                  "models.show",
+                  "server.version"
+                ]
+              }
+            }
+          }
         },
-        "operations": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "models.list",
-              "models.show",
-              "server.version"
-            ]
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "baseUrl",
+            "operations"
+          ],
+          "properties": {
+            "provider": {
+              "const": "http"
+            },
+            "baseUrl": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^https://(?![0-9.]+(:|$))[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$"
+            },
+            "selfHosted": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, baseUrl is a placeholder/default and the owner supplies the real address at setup (a public https DNS URL, or an http/https loopback or LAN address). The host validates the address and binds the secret to that exact origin: changing the address invalidates the saved secret."
+            },
+            "operations": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "request"
+                ]
+              }
+            },
+            "methods": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "PROPFIND"
+                ]
+              }
+            },
+            "headers": {
+              "type": "object",
+              "maxProperties": 8,
+              "propertyNames": {
+                "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[ -~]*$"
+              }
+            },
+            "exposeHeaders": {
+              "type": "array",
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              }
+            },
+            "secret": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "placeholder": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "header": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+                },
+                "prefix": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "pattern": "^[ -~]*$"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "suffix": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "pattern": "^[ -~]*$"
+                },
+                "query": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$",
+                  "description": "For a service that only takes its key as a query parameter. The host adds it and refuses a request that names the same parameter."
+                },
+                "login": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "body",
+                    "token",
+                    "header"
+                  ],
+                  "description": "For a service that exchanges a password for a short session. The host signs in, keeps the session in memory and signs in once more when it ends. `body` holds fixed text; exactly one value is `$secret`.",
+                  "properties": {
+                    "path": {
+                      "$ref": "#/$defs/requestPath"
+                    },
+                    "body": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "maxProperties": 6,
+                      "propertyNames": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "token": {
+                      "$ref": "#/$defs/pointer"
+                    },
+                    "header": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+                    },
+                    "prefix": {
+                      "type": "string",
+                      "maxLength": 32,
+                      "pattern": "^[ -~]*$"
+                    },
+                    "logout": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "path"
+                      ],
+                      "properties": {
+                        "method": {
+                          "enum": [
+                            "DELETE",
+                            "POST"
+                          ]
+                        },
+                        "path": {
+                          "$ref": "#/$defs/requestPath"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "query"
+                  ]
+                },
+                {
+                  "required": [
+                    "login"
+                  ]
+                }
+              ],
+              "dependentRequired": {
+                "prefix": [
+                  "header"
+                ],
+                "suffix": [
+                  "header"
+                ]
+              }
+            },
+            "allow": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "uniqueItems": true,
+              "description": "When present, every request the app makes must match one entry: a method, a space and a path. `*` stands for exactly one path segment; a final `**` stands for one or more. It narrows `methods` and never widens it.",
+              "items": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^(GET|POST|PUT|PATCH|DELETE|PROPFIND) (/([A-Za-z0-9._~!$&'()+,;=:@%-]+|\\*))*/([A-Za-z0-9._~!$&'()+,;=:@%-]*|\\*|\\*\\*)$"
+              }
+            },
+            "media": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "description": "Pictures, audio and video the app may show. The app names an entry and its values; the host builds the address, adds the key, checks the type and size, and hands back a short-lived local address. Requires the `media` capability.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "path",
+                  "types"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/templatePath"
+                  },
+                  "query": {
+                    "$ref": "#/$defs/templateQuery"
+                  },
+                  "types": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp",
+                        "image/gif",
+                        "image/avif",
+                        "audio/mpeg",
+                        "audio/mp4",
+                        "audio/aac",
+                        "audio/ogg",
+                        "audio/flac",
+                        "audio/wav",
+                        "audio/webm",
+                        "video/mp4",
+                        "video/webm"
+                      ]
+                    }
+                  },
+                  "maxBytes": {
+                    "type": "integer",
+                    "minimum": 1024,
+                    "maximum": 33554432,
+                    "default": 8388608
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Audio or video that plays while it downloads and can be sought. Sent in ranges, never held whole."
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "stream": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "stream"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "maxBytes"
+                    ]
+                  },
+                  "properties": {
+                    "types": {
+                      "items": {
+                        "pattern": "^(audio|video)/"
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "types": {
+                      "items": {
+                        "pattern": "^image/"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "commands": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "description": "Changes the app may ask for, each to one named thing and one named end state. The person who owns the server allows every target separately, and the host sends exactly the request written here. Requires the `commands` capability. `methods` stays what it is: a command does not let the app send its own writes.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "title",
+                  "target",
+                  "states"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/slug"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "target": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "label",
+                      "pattern"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "pattern": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 200,
+                        "description": "Letters, digits, `\\\\.` and character sets such as `[a-z0-9_]{1,200}`, at most three of them repeated. Kept this plain so checking a name always finishes.",
+                        "pattern": "^\\^([A-Za-z0-9_:@~-]|\\\\[.]|\\[[A-Za-z0-9_.:@~-]+\\]([+*]|\\{[0-9]{1,3}(,[0-9]{0,3})?\\})?)+\\$$"
+                      },
+                      "name": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "path",
+                          "field"
+                        ],
+                        "description": "Where the host reads the target's own name for the approval, so an app cannot describe one thing and change another.",
+                        "properties": {
+                          "path": {
+                            "$ref": "#/$defs/templatePath"
+                          },
+                          "field": {
+                            "$ref": "#/$defs/pointer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "states": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 8,
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "title",
+                        "request"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "request": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "method",
+                            "path"
+                          ],
+                          "properties": {
+                            "method": {
+                              "enum": [
+                                "POST",
+                                "PUT",
+                                "PATCH",
+                                "DELETE"
+                              ]
+                            },
+                            "path": {
+                              "$ref": "#/$defs/templatePath"
+                            },
+                            "body": {
+                              "type": "object",
+                              "maxProperties": 12,
+                              "propertyNames": {
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                              },
+                              "additionalProperties": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ],
+                                "maxLength": 200
+                              }
+                            }
+                          }
+                        },
+                        "confirm": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "path",
+                            "field"
+                          ],
+                          "description": "How the host reads back that it happened. Without it the outcome is reported as sent, never as done.",
+                          "properties": {
+                            "path": {
+                              "$ref": "#/$defs/templatePath"
+                            },
+                            "field": {
+                              "$ref": "#/$defs/pointer"
+                            },
+                            "equals": {
+                              "type": [
+                                "string",
+                                "number",
+                                "boolean"
+                              ]
+                            },
+                            "changed": {
+                              "const": true
+                            }
+                          },
+                          "oneOf": [
+                            {
+                              "required": [
+                                "equals"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "changed"
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "live": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "protocol",
+                "reads"
+              ],
+              "description": "A longer conversation the host holds on the app's behalf, for services whose lists or live changes are not available over plain requests. Only the named reads are possible. Requires the `live` capability.",
+              "properties": {
+                "protocol": {
+                  "enum": [
+                    "home-assistant"
+                  ]
+                },
+                "reads": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "states",
+                      "areas",
+                      "statistics",
+                      "energy"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "topics",
+            "operations"
+          ],
+          "description": "Listen to an MQTT broker the owner chooses. Read only: nothing is ever published. Requires the `live` capability.",
+          "properties": {
+            "provider": {
+              "const": "mqtt"
+            },
+            "operations": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "topics.read"
+                ]
+              }
+            },
+            "topics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "description": "The owner names the topics at setup. The app may suggest some and never sees any other.",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "suggested": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "^(?!#$)([^+#\\u0000/]+|\\+)?(/([^+#\\u0000/]*|\\+))*(/#)?$"
+                  }
+                }
+              }
+            }
           }
         }
-      }
+      ]
     },
     "actions": {
       "type": "array",
@@ -411,6 +1019,108 @@
           }
         }
       }
+    },
+    "widgets": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "layout",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "layout": {
+            "enum": [
+              "stat",
+              "progress",
+              "list",
+              "actions",
+              "chart",
+              "keyvalue"
+            ]
+          },
+          "size": {
+            "enum": [
+              "s",
+              "m",
+              "l"
+            ]
+          }
+        }
+      }
+    },
+    "topbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "menus": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "items"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "action": {
+                      "enum": [
+                        "return",
+                        "close"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -435,6 +1145,38 @@
           "minimum": 1,
           "maximum": 65535
         }
+      }
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(/([A-Za-z0-9_.-]|~[01])+)+$"
+    },
+    "requestPath": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?!.*//)(?!.*/\\.{1,2}(/|$))/[A-Za-z0-9._~:@/-]*$"
+    },
+    "templatePath": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "A path whose segments may be `{name}`. The host fills each with one path segment, never with a separator.",
+      "pattern": "^(?!.*/\\.{1,2}(/|$))(/([A-Za-z0-9._~:@-]+|\\{[a-z][a-zA-Z0-9]{0,31}\\}))+$"
+    },
+    "templateQuery": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 100,
+        "pattern": "^([A-Za-z0-9._~:@,/ -]*|\\{[a-z][a-zA-Z0-9]{0,31}\\})$"
       }
     }
   }
