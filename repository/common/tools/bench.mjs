@@ -170,9 +170,8 @@ export async function bench(run) {
 
     // What a button hands to the device: { name, bytes, text }.
     saved: async (page, press) => {
-      const waiting = page.waitForEvent('download');
-      await press();
-      const download = await waiting;
+      // Together, so that a press that fails is what the test reports.
+      const [download] = await Promise.all([page.waitForEvent('download'), press()]);
       const file = path.join(shots, `../saved/${download.suggestedFilename()}`);
       await download.saveAs(file);
       const bytes = await fs.readFile(file);
@@ -182,8 +181,12 @@ export async function bench(run) {
     // Every part the package contains is named under About, with its license.
     checkAbout: async (app) => {
       const { default: notices } = await import(pathToFileURL(path.join(appFolder, 'notices.js')).href);
-      for (const { name: part, text } of notices.parts) {
-        const entry = app.locator('.about-part', { has: app.locator('summary', { hasText: part }) }).first();
+      const entries = app.locator('.about-part');
+      await entries.first().waitFor();
+      assert.equal(await entries.count(), notices.parts.length);
+      for (const [index, { name: part, text }] of notices.parts.entries()) {
+        const entry = entries.nth(index);
+        assert.ok((await entry.locator('summary span').first().innerText()).endsWith(` ${part}`), `About has no line of its own for ${part}`);
         await entry.locator('summary').click();
         if (text) assert.equal((await entry.locator('.about-license').innerText()).replace(/\s+/g, ' ').trim(), text.replace(/\s+/g, ' ').trim(), part);
         await entry.locator('summary').click();
@@ -191,8 +194,9 @@ export async function bench(run) {
       t.step(`About lists every project with its license (${notices.parts.length})`);
     },
 
-    // Narrow, wide and low windows in both appearances, without scrolling
-    // sideways. `prepare` brings the app to a screen worth looking at.
+    // Narrow, wide and low windows in both appearances, without the page or the
+    // screen in it scrolling sideways. `prepare` brings the app to a screen
+    // worth looking at.
     checkShapes: async (page, prepare) => {
       for (const [label, width, height, theme] of SHAPES) {
         await page.setViewportSize({ width, height });
@@ -201,7 +205,8 @@ export async function bench(run) {
         const app = await t.open(page);
         await app.locator(`[data-vela-theme='${theme}']`).waitFor({ state: 'attached' });
         await prepare(app, label);
-        const over = await app.locator('body').evaluate((body) => document.documentElement.scrollWidth - body.clientWidth);
+        const over = await app.locator('body').evaluate((body) =>
+          Math.max(document.documentElement.scrollWidth - body.clientWidth, ...Array.from(document.querySelectorAll('.screen'), (screen) => screen.scrollWidth - screen.clientWidth)));
         assert.ok(over <= 0, `${label} scrolls sideways by ${over}px`);
         await t.shot(page, `shape-${label}`);
       }

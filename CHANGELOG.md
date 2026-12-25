@@ -25,7 +25,8 @@
   each other's Vela when they are handed the same port.
 - The browser test bench can take an app through an update, a restart, a rollback
   and a new installation, open it in a Vela that grants nothing optional, and
-  read the file a button saves.
+  read the file a button saves. It also finds a screen that scrolls sideways
+  inside the page.
 - **`starters/local`**: a list that lives in Vela. One file, `fields.js`, says
   what is kept about each thing; the screens, form, search, order and CSV copy
   follow from it. Two devices can change the list at once without losing a
