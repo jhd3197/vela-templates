@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-media",
+  "ownership": "connected",
+  "adapterAppId": "media",
+  "service": {
+    "name": "Jellyfin",
+    "license": "GPL-2.0",
+    "writtenFor": "12.4",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Jellyfin, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:8096",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "In Jellyfin: Dashboard, API Keys, then the plus sign. Name it Vela."
+    }
+  },
+  "operations": [
+    "GET /System/Info/Public",
+    "GET /Users/Me",
+    "GET /Users",
+    "GET /UserViews",
+    "GET /UserItems/Resume",
+    "GET /Items",
+    "GET /Items/*"
+  ],
+  "removal": "Remove only the Vela app and its connection. Jellyfin and everything in it stay as they are."
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-game-servers",
+  "ownership": "connected",
+  "adapterAppId": "game-servers",
+  "service": {
+    "name": "Pterodactyl Panel",
+    "license": "MIT",
+    "writtenFor": "1.15.3",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Pterodactyl Panel, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20",
+    "secret": {
+      "label": "Client key",
+      "required": true,
+      "where": "In the panel: Account, API Credentials. It starts with ptlc_."
+    }
+  },
+  "operations": [
+    "GET /api/client",
+    "GET /api/client/servers/*/resources"
+  ],
+  "removal": "Remove only the Vela app and its connection. Pterodactyl Panel and everything in it stay as they are."
+}

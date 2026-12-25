@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-music",
+  "ownership": "connected",
+  "adapterAppId": "music",
+  "service": {
+    "name": "Navidrome",
+    "license": "GPL-3.0",
+    "writtenFor": "0.66.0",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Navidrome, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:4533",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "In Navidrome: your name at the top right, Players and API keys. Make one called Vela."
+    }
+  },
+  "operations": [
+    "GET /rest/getOpenSubsonicExtensions",
+    "GET /rest/tokenInfo",
+    "GET /rest/getAlbumList2",
+    "GET /rest/getAlbum",
+    "GET /rest/getArtists",
+    "GET /rest/getArtist",
+    "GET /rest/getSong",
+    "GET /rest/getPlaylists",
+    "GET /rest/getPlaylist",
+    "GET /rest/search3",
+    "GET /rest/getInternetRadioStations"
+  ],
+  "removal": "Remove only the Vela app and its connection. Navidrome and everything in it stay as they are."
+}

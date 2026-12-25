@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-syncthing",
+  "ownership": "connected",
+  "adapterAppId": "syncthing",
+  "service": {
+    "name": "Syncthing",
+    "license": "MPL-2.0",
+    "writtenFor": "2.2.0",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Syncthing, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:8384",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "In Syncthing: Actions, Settings, General. This key can do everything in Syncthing. Vela lets this app only read its status."
+    }
+  },
+  "operations": [
+    "GET /rest/stats/folder",
+    "GET /rest/stats/device",
+    "GET /rest/config/devices",
+    "GET /rest/system/connections",
+    "GET /rest/system/error",
+    "GET /rest/system/version",
+    "GET /rest/db/status",
+    "GET /rest/db/completion",
+    "GET /rest/folder/errors",
+    "GET /metrics"
+  ],
+  "removal": "Remove only the Vela app and its connection. Syncthing and everything in it stay as they are."
+}

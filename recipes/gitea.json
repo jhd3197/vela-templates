@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-gitea",
+  "ownership": "connected",
+  "adapterAppId": "gitea",
+  "service": {
+    "name": "Gitea",
+    "license": "MIT",
+    "writtenFor": "28.5.0",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Gitea, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:3000",
+    "secret": {
+      "label": "Access token",
+      "required": true,
+      "where": "In Gitea: Settings, Applications, Manage Access Tokens. It needs issue: Read and user: Read, and nothing else."
+    }
+  },
+  "operations": [
+    "GET /api/v1/user",
+    "GET /api/v1/repos/issues/search",
+    "GET /api/v1/repos/*/*/issues/*",
+    "GET /api/v1/repos/*/*/issues/*/comments"
+  ],
+  "removal": "Remove only the Vela app and its connection. Gitea and everything in it stay as they are."
+}

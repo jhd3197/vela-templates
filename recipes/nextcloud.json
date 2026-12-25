@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-nextcloud",
+  "ownership": "connected",
+  "adapterAppId": "nextcloud",
+  "service": {
+    "name": "Nextcloud",
+    "license": "AGPL-3.0",
+    "writtenFor": "35.0.4",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Nextcloud, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:8080",
+    "secret": {
+      "label": "App password",
+      "required": true,
+      "where": "In Nextcloud: Personal settings, Security, Devices and sessions, Create new app password. Not your own password. It can do what its account can, so an account that only sees shared folders is best."
+    }
+  },
+  "operations": [
+    "GET /ocs/v2.php/cloud/user",
+    "GET /ocs/v2.php/search/providers/files/search",
+    "PROPFIND /remote.php/dav/files/**",
+    "GET /remote.php/dav/files/**"
+  ],
+  "removal": "Remove only the Vela app and its connection. Nextcloud and everything in it stay as they are."
+}

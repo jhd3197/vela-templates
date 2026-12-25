@@ -13,6 +13,9 @@
   a labelled demo, reads long lists in parts, keeps the last answer with its
   date when the service fails, and asks before it uses old favorites with
   another account.
+- **`recipes/`** describes how to connect 23 services: what to enter, what the
+  app may ask for and which version it was written for. `verifiedWith` says
+  whether that was a simulator or the service itself.
 - **`recipes/handoffs/`**: flows for n8n, Node-RED and Home Assistant that start
   an automation in Vela. The secret stays in the program's own credentials, and
   sending the same message twice does nothing twice.

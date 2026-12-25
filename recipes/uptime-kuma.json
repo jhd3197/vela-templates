@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-uptime-kuma",
+  "ownership": "connected",
+  "adapterAppId": "uptime-kuma",
+  "service": {
+    "name": "Uptime Kuma",
+    "license": "MIT",
+    "writtenFor": "2.5.13",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Uptime Kuma, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:3001"
+  },
+  "operations": [
+    "GET /api/entry-page",
+    "GET /api/status-page/*",
+    "GET /api/status-page/heartbeat/*",
+    "GET /api/status-page/*/incident-history"
+  ],
+  "removal": "Remove only the Vela app and its connection. Uptime Kuma and everything in it stay as they are."
+}

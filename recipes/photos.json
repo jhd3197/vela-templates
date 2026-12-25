@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-photos",
+  "ownership": "connected",
+  "adapterAppId": "photos",
+  "service": {
+    "name": "Immich",
+    "license": "AGPL-3.0",
+    "writtenFor": "4.0.1",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Immich, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:2283",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "In Immich: Account Settings, API Keys, New API Key. Turn on only album.read, asset.read, asset.view and memory.read."
+    }
+  },
+  "operations": [
+    "GET /api/server/version",
+    "GET /api/api-keys/me",
+    "GET /api/albums",
+    "GET /api/memories",
+    "POST /api/search/metadata"
+  ],
+  "removal": "Remove only the Vela app and its connection. Immich and everything in it stay as they are."
+}

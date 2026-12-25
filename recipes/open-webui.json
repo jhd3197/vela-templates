@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-open-webui",
+  "ownership": "connected",
+  "adapterAppId": "open-webui",
+  "service": {
+    "name": "Open WebUI",
+    "license": "Open WebUI License",
+    "writtenFor": "0.14.3",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Open WebUI, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:3000",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "In Open WebUI: Settings, Profile, API keys. An admin has to turn API keys on first."
+    }
+  },
+  "operations": [
+    "GET /api/version",
+    "GET /api/models",
+    "GET /api/v1/chats/list"
+  ],
+  "removal": "Remove only the Vela app and its connection. Open WebUI and everything in it stay as they are."
+}

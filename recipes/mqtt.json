@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-mqtt",
+  "ownership": "connected",
+  "adapterAppId": "mqtt",
+  "service": {
+    "name": "MQTT broker",
+    "license": "OASIS standard",
+    "writtenFor": "3.1.1 and 5.0",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "MQTT broker, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "mqtt",
+    "endpointExample": "mqtt://192.168.1.20:1883"
+  },
+  "operations": [
+    "listen to the topics you choose"
+  ],
+  "removal": "Remove only the Vela app and its connection. MQTT broker and everything in it stay as they are."
+}
