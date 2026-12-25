@@ -32,7 +32,8 @@
   and a picture that fails once is asked for again.
 - **`repository/`**: what the generator puts around an app: tests with a pretend
   service and a disposable Vela that stays offline, checks and release workflows, a ZIP builder
-  whose bytes do not depend on the computer, and a listing draft.
+  whose bytes do not depend on the computer, and a listing draft. The pretend
+  service follows the app's own files.
 - Notebook users can preview a local UTF-8 file before appending it to a draft.
   Saving is still explicit. Older SDKs keep the original editor.
 
