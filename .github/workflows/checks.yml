@@ -17,3 +17,4 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: python scripts/automation.py build
       - run: python scripts/verify.py
+      - run: node --test tests/*.test.mjs

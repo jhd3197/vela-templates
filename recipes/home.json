@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-home",
+  "ownership": "connected",
+  "adapterAppId": "home",
+  "service": {
+    "name": "Home Assistant",
+    "license": "Apache-2.0",
+    "writtenFor": "2026.12.3",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Home Assistant, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:8123",
+    "secret": {
+      "label": "Home Assistant access token",
+      "required": true,
+      "where": "In Home Assistant, open your profile, then Security, and create a long-lived access token. It can do whatever that user can."
+    }
+  },
+  "operations": [
+    "GET /api/",
+    "GET /api/states",
+    "GET /api/states/*",
+    "GET /api/history/period/*"
+  ],
+  "changes": [
+    "Turn a light on, off or to a brightness",
+    "Turn a switch on or off",
+    "Turn on a scene"
+  ],
+  "removal": "Remove only the Vela app and its connection. Home Assistant and everything in it stay as they are."
+}

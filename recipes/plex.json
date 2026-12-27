@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-plex",
+  "ownership": "connected",
+  "adapterAppId": "plex",
+  "service": {
+    "name": "Plex Media Server",
+    "license": "proprietary",
+    "writtenFor": "1.43.6",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Plex Media Server, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:32400",
+    "secret": {
+      "label": "Plex token",
+      "required": true,
+      "where": "In Plex Web: a title's menu, Get Info, View XML. The address of that page ends with it. Plex may end it at any time."
+    }
+  },
+  "operations": [
+    "GET /identity",
+    "GET /library/sections/all",
+    "GET /library/sections/*/all",
+    "GET /library/metadata/*",
+    "GET /library/metadata/*/children",
+    "GET /hubs/continueWatching",
+    "GET /hubs/search",
+    "GET /playlists",
+    "GET /playlists/*/items"
+  ],
+  "removal": "Remove only the Vela app and its connection. Plex Media Server and everything in it stay as they are."
+}

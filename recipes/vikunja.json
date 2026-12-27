@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-vikunja",
+  "ownership": "connected",
+  "adapterAppId": "vikunja",
+  "service": {
+    "name": "Vikunja",
+    "license": "AGPL-3.0",
+    "writtenFor": "2.9.1",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Vikunja, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:3456",
+    "secret": {
+      "label": "API token",
+      "required": true,
+      "where": "In Vikunja, open Settings, then API Tokens. Under projects and under tasks, allow only reading all and reading one. The token ends on the day you choose there."
+    }
+  },
+  "operations": [
+    "GET /api/v2/info",
+    "GET /api/v2/token/test",
+    "GET /api/v2/projects",
+    "GET /api/v2/tasks",
+    "GET /api/v2/tasks/*"
+  ],
+  "removal": "Remove only the Vela app and its connection. Vikunja and everything in it stay as they are."
+}

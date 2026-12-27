@@ -12,6 +12,8 @@ python -m pip install -r scripts/requirements-check.txt
 python -m unittest discover -s tests
 python scripts/automation.py build
 python scripts/verify.py
+node --test tests/*.test.mjs
+VELA_ROOT=../vela node tests/browser/ui.e2e.mjs
 ```
 
 Maintainers promote dev to main through a PR. The first release uses the existing

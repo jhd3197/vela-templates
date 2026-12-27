@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-node-red",
+  "ownership": "connected",
+  "adapterAppId": "node-red",
+  "service": {
+    "name": "Node-RED",
+    "license": "Apache-2.0",
+    "writtenFor": "5.0.12",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Node-RED, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:1880",
+    "secret": {
+      "label": "Service key",
+      "required": true,
+      "where": "The value you gave VELA_KEY in the flow. Not the password that opens Node-RED."
+    }
+  },
+  "operations": [
+    "GET /vela/status"
+  ],
+  "removal": "Remove only the Vela app and its connection. Node-RED and everything in it stay as they are."
+}

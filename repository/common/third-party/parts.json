@@ -1,0 +1,16 @@
+{
+  "own": "The app itself was written for Vela, on top of the shared Vela app kit.",
+  "parts": [
+    {
+      "name": "Phosphor Icons",
+      "use": "library",
+      "version": "2.1.10",
+      "integrity": "sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA==",
+      "source": "https://github.com/phosphor-icons/react",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2020 Phosphor Icons",
+      "text": "phosphor-icons.LICENSE.txt",
+      "omitted": "Everything but the outlines of the symbols the app shows."
+    }
+  ]
+}

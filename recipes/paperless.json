@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-paperless",
+  "ownership": "connected",
+  "adapterAppId": "paperless",
+  "service": {
+    "name": "Paperless-ngx",
+    "license": "GPL-3.0",
+    "writtenFor": "3.6.3",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Paperless-ngx, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:8000",
+    "secret": {
+      "label": "API token",
+      "required": true,
+      "where": "In Paperless, open the user menu, then My Profile, and create the token there with the round arrow. It can do what its user can, so use a separate user who may only view."
+    }
+  },
+  "operations": [
+    "GET /api/documents/",
+    "GET /api/documents/*/",
+    "GET /api/tags/",
+    "GET /api/correspondents/",
+    "GET /api/document_types/"
+  ],
+  "removal": "Remove only the Vela app and its connection. Paperless-ngx and everything in it stay as they are."
+}

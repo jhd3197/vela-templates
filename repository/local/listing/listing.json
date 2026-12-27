@@ -1,0 +1,27 @@
+{
+  "listing": 1,
+  "id": "__ID__",
+  "name": "__NAME__",
+  "summary": "REPLACE: one sentence that says what a person can do with it.",
+  "kind": "local",
+  "keywords": [],
+  "requires": null,
+  "setup": null,
+  "firstTask": "REPLACE: one thing a new person can finish in under two minutes.",
+  "data": {
+    "onVela": "Everything you add to the list.",
+    "elsewhere": null
+  },
+  "offline": "Everything works while you can reach your Vela server.",
+  "maintainer": { "name": "__HOLDER__", "url": "https://github.com/__OWNER__" },
+  "source": "https://github.com/__OWNER__/vela-__ID__",
+  "support": "https://github.com/__OWNER__/vela-__ID__/issues",
+  "license": "MIT",
+  "testedWith": [],
+  "whatsNew": null,
+  "rollback": { "to": null, "result": "REPLACE: what you saw after removing and reinstalling it." },
+  "screenshots": [
+    { "file": "desktop.png", "caption": "REPLACE: what the picture shows.", "device": "desktop" },
+    { "file": "phone.png", "caption": "REPLACE: what the picture shows.", "device": "phone" }
+  ]
+}

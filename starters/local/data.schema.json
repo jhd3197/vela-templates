@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "items"],
+  "properties": {
+    "version": { "const": 1 },
+    "items": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "at", "values"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "at": { "type": "number" },
+          "values": {
+            "type": "object",
+            "maxProperties": 60,
+            "additionalProperties": { "type": ["string", "number", "boolean"], "maxLength": 5000 }
+          }
+        }
+      }
+    }
+  }
+}

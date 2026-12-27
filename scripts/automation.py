@@ -164,7 +164,7 @@ def build():
         files.append(('LICENSE', ROOT / 'LICENSE'))
         zip_files(output / names[0], files)
     elif config['kind'] == 'templates':
-        files = [(str(path.relative_to(ROOT).as_posix()), path) for folder in ('starters', 'recipes') for path in (ROOT / folder).rglob('*') if path.is_file()]
+        files = [(str(path.relative_to(ROOT).as_posix()), path) for folder in ('starters', 'repository', 'recipes') for path in (ROOT / folder).rglob('*') if path.is_file()]
         files.extend((name, ROOT / name) for name in ('LICENSE', 'README.md'))
         zip_files(output / names[0], files)
     elif config['kind'] == 'catalog':

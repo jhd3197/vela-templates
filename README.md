@@ -3,15 +3,33 @@
 Developer starters and connection recipes, separate from the app catalog.
 `starters/` contains editable starters; `recipes/` documents connections to
 existing software and contains no installation commands or executable hooks.
+[`recipes/handoffs/`](recipes/handoffs/README.md) has flows for n8n, Node-RED and
+Home Assistant that start an automation in Vela.
 
-There are two starters, for two different jobs:
-
-| You have | Starter | Manifest |
+| You want | Starter | Manifest |
 | --- | --- | --- |
-| An app you are writing, that should use Vela's storage, actions and widgets | `notebook` | v2 |
-| An application that already runs as its own HTTP server, which Vela should install and run | `managed-service` | v3 |
+| A list of anything, kept in Vela | `local` | v2 |
+| To see a service you already run | `integration` | v2 |
+| The smallest app that saves something | `notebook` | v2 |
+| Vela to install and run a program that already serves HTTP | `managed-service` | v3 |
 
-The second is the **managed web app** path. Vela installs the upstream release,
+`local` and `integration` share the files in `kit/`, which start with `vela-`:
+
+| File | What it does |
+| --- | --- |
+| `vela-shell.js` | Tabs, first setup, demo, notes about what went wrong, one open item, the desk |
+| `vela-service.js` | Reads the connected service: one refresh at a time, waits longer after a failure, never retries a refused key |
+| `vela-document.js` | Saves one document, and keeps both changes when two devices save at once |
+| `vela-sync.js` | Joins changes made on two devices at the same moment, and asks only when one would undo the other. Copy it when an app is edited all the time |
+| `vela-media.js` | Pictures from the connected service. Copy it when an app shows some |
+| `vela-files.js` | Saves and opens files, and shows text to copy when Vela cannot save its kind |
+| `vela-about.js` | The About section: which projects an app is made of, with their licenses |
+| `vela-ui.js`, `vela-icons.js`, `vela-app.css`, `vela-shell.css` | Controls, symbols and layout |
+
+Change them in `kit/` and run `python scripts/sync-kit.py`. `repository/` is what
+the generator puts around an app when somebody asks for a repository.
+
+`managed-service` is the **managed web app** path. Vela installs the upstream release,
 runs it as a program on the user's computer and publishes it on a web address of
 its own; the application keeps its own interface, accounts and database, and
 receives no SDK, storage, action, widget or agent access. Read

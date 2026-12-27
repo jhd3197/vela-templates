@@ -2,6 +2,7 @@
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
@@ -57,6 +58,8 @@ def app_check(folder):
         assert path.is_relative_to(folder.resolve()) and path.is_file(), 'Missing/unsafe app file: ' + name
     for name in schemas:
         Draft202012Validator.check_schema(json.loads((folder / name).read_text(encoding='utf-8')))
+    # The same checks the generator runs for an author, with their messages.
+    subprocess.run(['node', str(ROOT / 'scripts/app-check/check.mjs'), str(folder)], check=True)
     return manifest
 
 
@@ -70,6 +73,9 @@ def unpack_zip(path, destination):
 
 def main():
     config = automation.settings()
+    # The reviewed contract this repository was tested against, unchanged.
+    subprocess.run([sys.executable, str(ROOT / 'scripts/sync-contract.py'), '--check'], check=True)
+    subprocess.run([sys.executable, str(ROOT / 'scripts/sync-kit.py'), '--check'], check=True)
     automation.validate_assets(ROOT / 'dist', automation.current_version())
     archive = ROOT / 'dist' / automation.asset_names(automation.current_version())[0]
     with tempfile.TemporaryDirectory(prefix='vela-component-check-') as temporary:

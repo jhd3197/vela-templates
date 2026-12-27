@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-photoprism",
+  "ownership": "connected",
+  "adapterAppId": "photoprism",
+  "service": {
+    "name": "PhotoPrism",
+    "license": "AGPL-3.0",
+    "writtenFor": "261223-0b3d1d45a",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "PhotoPrism, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:2342",
+    "secret": {
+      "label": "App password",
+      "required": true,
+      "where": "In PhotoPrism: Settings, Account, Apps and Devices. Make one called Vela. This is not your own password."
+    }
+  },
+  "operations": [
+    "GET /api/v1/status",
+    "GET /api/v1/albums",
+    "GET /api/v1/photos"
+  ],
+  "removal": "Remove only the Vela app and its connection. PhotoPrism and everything in it stay as they are."
+}

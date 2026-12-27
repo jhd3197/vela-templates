@@ -1,0 +1,21 @@
+:root {
+  --vela-accent: #7a5ba8;
+  --vela-accent-strong: #5f4488;
+  --vela-accent-soft: #ece5f5;
+}
+
+[data-vela-theme='dark'] {
+  --vela-accent: #ab8fd6;
+  --vela-accent-strong: #cdb9ea;
+  --vela-accent-soft: color-mix(in srgb, #ab8fd6 18%, transparent);
+}
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.tile { display: grid; gap: 8px; align-content: space-between; min-height: 104px; padding: 13px 14px; border: 1px solid var(--vela-border); border-radius: var(--vela-radius); background: var(--vela-card); }
+.tile dt { color: var(--vela-dim); font-size: 13.5px; }
+.tile dd { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .unit { color: var(--vela-dim); font-size: 0.6em; font-weight: 500; }
+.tile-none { border-style: dashed; }
+.tile-none dd { color: var(--vela-dim); font-size: 16px; font-weight: 500; }
+.row .icon-btn[aria-pressed='true'], .filters .vela-btn[aria-pressed='true'] { color: var(--vela-accent-strong); }
+@media (max-width: 420px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

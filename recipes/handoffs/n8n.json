@@ -1,0 +1,36 @@
+{
+  "name": "Tell Vela",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5d0f3c1e-6f5e-4e0c-9d0e-0a6f0b8d1c01",
+      "name": "Replace this with your trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vela.example.com/api/automations/hooks/REPLACE",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $execution.id, title: $workflow.name, text: 'Finished at ' + $now.toISO() }) }}",
+        "options": {}
+      },
+      "id": "5d0f3c1e-6f5e-4e0c-9d0e-0a6f0b8d1c02",
+      "name": "Tell Vela",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    }
+  ],
+  "connections": {
+    "Replace this with your trigger": {
+      "main": [[{ "node": "Tell Vela", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-serverkit",
+  "ownership": "connected",
+  "adapterAppId": "serverkit",
+  "service": {
+    "name": "ServerKit",
+    "license": "MIT",
+    "writtenFor": "1.13.1",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "ServerKit, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "secret": {
+      "label": "API key",
+      "required": true,
+      "where": "Made in your ServerKit panel, under Settings, API keys. It needs only the “View servers” scope (servers:read)."
+    }
+  },
+  "operations": [
+    "GET /api/v1/servers",
+    "GET /api/v1/vela/instances",
+    "GET /api/v1/server-gui/*/surface",
+    "GET /api/v1/server-gui/*/frame",
+    "GET /api/v1/server-gui/*/capabilities"
+  ],
+  "removal": "Remove only the Vela app and its connection. ServerKit and everything in it stay as they are."
+}

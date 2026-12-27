@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "local-list",
+  "name": "Tasks",
+  "version": "0.1.0",
+  "description": "Keep a list of tasks with a date, a place and notes.",
+  "category": "productivity",
+  "author": "Local developer",
+  "icon": "icon.png",
+  "color": "#2f6fb0",
+  "compatibility": { "bridge": 1 },
+  "runtime": { "static": { "entry": "index.html" } },
+  "view": { "surface": "embedded", "chrome": "compact", "window": { "defaultSize": { "width": 860, "height": 640 } } },
+  "capabilities": { "required": ["storage"], "optional": ["widgets", "files"] },
+  "data": { "schemaVersion": 1, "quotaBytes": 4194304, "schema": "data.schema.json" },
+  "widgets": [{ "id": "list", "name": "What is next", "layout": "list", "size": "m" }]
+}

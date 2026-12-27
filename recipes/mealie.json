@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-mealie",
+  "ownership": "connected",
+  "adapterAppId": "mealie",
+  "service": {
+    "name": "Mealie",
+    "license": "AGPL-3.0",
+    "writtenFor": "3.33.0",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Mealie, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:9925",
+    "secret": {
+      "label": "API token",
+      "required": true,
+      "where": "In Mealie, open your profile, then Manage Your API Tokens. A token can do everything its user can, so a separate user without extra permissions is a good idea. Vela only lets this app read."
+    }
+  },
+  "operations": [
+    "GET /api/groups/self",
+    "GET /api/recipes",
+    "GET /api/recipes/*",
+    "GET /api/organizers/tags",
+    "GET /api/households/mealplans"
+  ],
+  "removal": "Remove only the Vela app and its connection. Mealie and everything in it stay as they are."
+}

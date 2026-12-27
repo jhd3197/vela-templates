@@ -1,0 +1,6 @@
+{
+  "repository": "vela-__ID__",
+  "kind": "app",
+  "version_file": "__ID__/app.json",
+  "app_dir": "__ID__"
+}

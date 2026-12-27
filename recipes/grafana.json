@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "connect-existing-grafana",
+  "ownership": "connected",
+  "adapterAppId": "grafana",
+  "service": {
+    "name": "Grafana",
+    "license": "AGPL-3.0",
+    "writtenFor": "13.4.1",
+    "read": "2026-12-25",
+    "verifiedWith": "simulator"
+  },
+  "prerequisites": [
+    "Grafana, already running and reachable from the computer that runs Vela"
+  ],
+  "configuration": {
+    "provider": "http",
+    "endpointExample": "http://192.168.1.20:3000",
+    "secret": {
+      "label": "Service account token",
+      "required": true,
+      "where": "In Grafana: Administration, Users and access, Service accounts. The role Viewer is enough."
+    }
+  },
+  "operations": [
+    "GET /api/health",
+    "GET /api/org",
+    "GET /api/search",
+    "GET /api/dashboards/uid/*",
+    "GET /api/prometheus/grafana/api/v1/rules",
+    "GET /api/alertmanager/grafana/api/v2/alerts",
+    "GET /api/datasources",
+    "GET /api/datasources/uid/*/health"
+  ],
+  "removal": "Remove only the Vela app and its connection. Grafana and everything in it stay as they are."
+}
