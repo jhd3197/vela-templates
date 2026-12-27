@@ -4,6 +4,11 @@
 
 ### Added
 
+- **An app's tabs move into the bar of its window.** A Vela that can draw them
+  there shows the tabs, the refresh button and the short note beside them in the
+  window's own bar, so a window has one bar and not two. The app keeps drawing
+  them itself in an older Vela and wherever there is no such bar. An app that
+  uses `createShell` needs only the new `vela-shell.js` and `vela-shell.css`.
 - **Credit the projects an app is made of.** A repository lists them once in
   `third-party/`, with their license files. `tools/notices.mjs` writes
   `THIRD-PARTY.txt` for the package and the About section inside the app, and the
@@ -86,6 +91,8 @@
 
 ### Changed
 
+- The dark colors in `vela-app.css` are the ones Vela itself uses now, so an app
+  and the window around it are one surface.
 - Every starter fits a phone. `vela-app.css` now sizes the app to the frame the
   server gave it rather than a viewport unit, and a new `vela-viewport.js`
   mirrors the insets the server reports — browser chrome, a device safe area, an

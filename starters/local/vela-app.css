@@ -42,16 +42,16 @@
 }
 
 [data-vela-theme='dark'] {
-  --vela-workspace: #161826;
-  --vela-panel: #1b1e2e;
-  --vela-card: #232532;
-  --vela-field: #1b1e2e;
-  --vela-inset: #1b1e2e;
-  --vela-border: color-mix(in srgb, #e9e9ed 14%, transparent);
-  --vela-border-strong: color-mix(in srgb, #e9e9ed 28%, transparent);
-  --vela-text: #e9e9ed;
-  --vela-dim: #b2b6ca;
-  --vela-faint: #9397ab;
+  --vela-workspace: #16202f;
+  --vela-panel: #1a2433;
+  --vela-card: #1d2939;
+  --vela-field: #1a2433;
+  --vela-inset: #1a2433;
+  --vela-border: color-mix(in srgb, #e8ecf4 14%, transparent);
+  --vela-border-strong: color-mix(in srgb, #e8ecf4 28%, transparent);
+  --vela-text: #e8ecf4;
+  --vela-dim: #b4bece;
+  --vela-faint: #97a2b4;
   --vela-danger: #e5604f;
 
   --vela-accent-strong: #d2cefd;

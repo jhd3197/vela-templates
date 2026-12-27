@@ -173,6 +173,31 @@ export function createShell(app) {
         source.demo && button('Try demo', enterDemo, { small: false })));
   }
 
+  // Vela can draw the tabs in the bar of the window this app is in, which leaves
+  // one bar there and not two. They stay here until it says that it does: an
+  // older Vela does not know how, and an app that has the whole screen has no
+  // window bar. `tab` is the one showing, or null during setup.
+  const bar = { shown: false, sent: '' };
+  function fillBar(tab) {
+    if (typeof vela.tabs?.publish !== 'function') return;
+    const state = {
+      active: tab?.id || null,
+      status: tab ? status().slice(0, 40) : '',
+      action: tab && service ? { id: 'refresh', label: 'Refresh now', icon: 'refresh', disabled: Boolean(service.state.refreshing) } : null,
+    };
+    const tabs = tab ? app.tabs.map(({ id, label, icon }) => ({ id, label, icon })) : [];
+    const sent = JSON.stringify([tabs, state]);
+    if (sent === bar.sent || (!tab && !bar.sent)) return;
+    bar.sent = sent;
+    vela.tabs.publish(tabs, { ...state, onSelect: go, onAction: () => service?.refresh() })
+      .then((answer) => Boolean(answer?.shown), () => false)
+      .then((shown) => {
+        if (shown === bar.shown) return;
+        bar.shown = shown;
+        render();
+      });
+  }
+
   function status() {
     if (saved?.state.saving) return 'Saving…';
     if (!service) return saved?.state.dirty ? 'Not saved' : '';
@@ -211,11 +236,13 @@ export function createShell(app) {
     const tab = app.tabs.find((item) => item.id === view.tab) || app.tabs[0];
     const detail = unfinished ? null : aside();
     document.body.classList.toggle('has-detail', Boolean(detail));
+    fillBar(unfinished ? null : tab);
+    document.body.classList.toggle('tabs-in-bar', bar.shown);
     mount(root,
       unfinished
         ? h('main', { class: 'screen screen-setup', key: 'setup' }, phase === 'starting' ? h('p', { class: 'vela-note', role: 'status' }, 'Checking the connection…') : setup())
         : [
-            h('nav', { class: 'tabs', 'aria-label': app.name, key: 'tabs' },
+            !bar.shown && h('nav', { class: 'tabs', 'aria-label': app.name, key: 'tabs' },
               app.tabs.map((item) => h('button', { type: 'button', class: 'tab', 'aria-current': item === tab ? 'page' : undefined, onClick: () => go(item.id) }, icon(item.icon), h('span', {}, item.label))),
               h('span', { class: 'tab-status', role: 'status' }, status()),
               service && iconButton('refresh', 'Refresh now', () => service.refresh(), { disabled: service.state.refreshing })),

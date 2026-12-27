@@ -144,7 +144,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 18px; height: 1
   .tabs .icon-btn { width: 44px; height: 48px; }
   .icon-btn { width: 44px; height: 44px; }
   .vela-btn { min-height: 44px; }
-  .vela-toast { bottom: calc(72px + var(--vela-inset-bottom, 0px)); }
+  body:not(.tabs-in-bar) .vela-toast { bottom: calc(72px + var(--vela-inset-bottom, 0px)); }
 }
 
 @media (max-width: 300px) {
